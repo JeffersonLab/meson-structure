@@ -89,12 +89,10 @@ if __name__ == "__main__":
     if not files:
         raise ValueError("No input files found.")
 
-    energy_re = re.compile(r"_(5x41|10x100|18x275)_", re.IGNORECASE)
-    groups = {
-        "5x41GeV": [],
-        "10x100GeV": [],
-        "18x275GeV": [],
-    }
+    # Any beam setting written as _<electron>x<proton>_ in the file name
+    # (5x41, 9x100, 9x130, 9x275, 10x100, 18x275, ...).
+    energy_re = re.compile(r"_(\d+x\d+)_")
+    groups = {}
 
     for f in files:
         base = os.path.basename(f)
@@ -102,23 +100,15 @@ if __name__ == "__main__":
         if not m:
             print(f"[WARN] Cannot parse energy from filename, skip: {base}")
             continue
+        groups.setdefault(f"{m.group(1)}GeV", []).append(f)
 
-        tag = m.group(1).lower()
-        if tag == "5x41":
-            groups["5x41GeV"].append(f)
-        elif tag == "10x100":
-            groups["10x100GeV"].append(f)
-        elif tag == "18x275":
-            groups["18x275GeV"].append(f)
+    if not groups:
+        raise SystemExit("No input file name carries a beam setting like _9x130_; nothing plotted.")
 
     for label, flist in groups.items():
-        if not flist:
-            print(f"[WARN] No files for {label}")
-            continue
-
+        print(f"{label}: {len(flist)} files")
         df = load_merge(flist)
 
         for v in VARS_16:
             outpng = os.path.join(args.outdir, f"{v}_{label}.png")
             plot_hist(df[v].to_numpy(), v, outpng, bins=args.bins, dpi=args.dpi)
-

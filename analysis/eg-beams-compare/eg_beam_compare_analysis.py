@@ -43,7 +43,19 @@ COLORS = {
     "10x100": "magenta",
     "10x130": "brown",
     "18x275": "blue",
+    # 2026-06 and later campaigns: 9 GeV electrons; same colour per proton energy
+    "9x100": "magenta",
+    "9x130": "brown",
+    "9x275": "blue",
 }
+FALLBACK_COLORS = ["tab:orange", "tab:cyan", "tab:olive", "tab:purple", "tab:gray"]
+
+
+def color_of(energy):
+    """Colour of a beam setting; settings missing from COLORS get a stable fallback."""
+    if energy not in COLORS:
+        COLORS[energy] = FALLBACK_COLORS[len(COLORS) % len(FALLBACK_COLORS)]
+    return COLORS[energy]
 
 
 ###############################################################################
@@ -101,35 +113,24 @@ def create_histograms():
 # Filling Histograms
 ###############################################################################
 
-def fill_histograms(hists, chunk):
+def fill_histograms(hists, invariants, lambda_vector):
     """
-    Fills the histogram dictionary with data from one chunk (awkward arrays)
-    from the 'Evnts' tree.
+    Fills the histogram dictionary with one chunk of the 'Evnts' tree:
+    `invariants` is the `invts` struct, `lambda_vector` the Lambda TLorentzVector.
     """
-    # Access "invts" struct fields
-    Q2_vals     = chunk["invts.Q2"]
-    xBj_vals    = chunk["invts.xBj"]
-    yD_vals     = chunk["invts.y_D"]
-    W_vals      = chunk["invts.W"]
-    tSpec_vals  = chunk["invts.tSpectator"]
-    pDrest_vals = chunk["invts.pDrest"]
-    alphaS_vals = chunk["invts.alphaS"]
+    hists["Q2"].fill(Q2=invariants["Q2"])
+    hists["xbj"].fill(xbj=invariants["xBj"])
+    hists["yD"].fill(yD=invariants["y_D"])
+    hists["W"].fill(W=invariants["W"])
+    hists["tSpec"].fill(tSpec=np.abs(invariants["tSpectator"]))  # store absolute value
+    hists["pDrest"].fill(pDrest=invariants["pDrest"])
+    hists["alphaS"].fill(alphaS=invariants["alphaS"])
 
-    # Fill them
-    hists["Q2"].fill(Q2=Q2_vals)
-    hists["xbj"].fill(xbj=xBj_vals)
-    hists["yD"].fill(yD=yD_vals)
-    hists["W"].fill(W=W_vals)
-    hists["tSpec"].fill(tSpec=np.abs(tSpec_vals))  # store absolute value
-    hists["pDrest"].fill(pDrest=pDrest_vals)
-    hists["alphaS"].fill(alphaS=alphaS_vals)
-
-    # Access "lamb_scat" TLorentzVector
-    lamb_scat = chunk["lamb_scat"]
-    lambda_px = lamb_scat["px"]
-    lambda_py = lamb_scat["py"]
-    lambda_pz = lamb_scat["pz"]
-    lambda_E  = lamb_scat["E"]
+    # TLorentzVector as uproot reads it: fP (TVector3: fX, fY, fZ) and fE
+    lambda_px = lambda_vector["fP"]["fX"]
+    lambda_py = lambda_vector["fP"]["fY"]
+    lambda_pz = lambda_vector["fP"]["fZ"]
+    lambda_E  = lambda_vector["fE"]
 
     # Derived Lambda kinematics
     lambda_pt = np.sqrt(lambda_px**2 + lambda_py**2)
@@ -151,26 +152,22 @@ def process_file(filename, chunk_size=100_000, max_events=None):
     """
     hists = create_histograms()
 
-    tree_name = "Evnts"
-    # filter_name matches branch names literally; struct subfields use slash.
-    branches_wanted = [
-        "invts/Q2", "invts/xBj", "invts/y_D", "invts/W", "invts/tSpectator",
-        "invts/pDrest", "invts/alphaS",
-        "lamb_scat",
-    ]
+    root_tree = uproot.open(f"{filename}:Evnts")
+    # `invts` is one branch holding a struct; the TLorentzVector branches are
+    # written with a trailing dot ("lamb_scat.") in the 2026-06 generator files.
+    branch_names = set(root_tree.keys(recursive=False))
+    lambda_branch = next((name for name in ("lamb_scat.", "lamb_scat") if name in branch_names), None)
+    if "invts" not in branch_names or lambda_branch is None:
+        raise RuntimeError(f"{filename}: expected branches 'invts' and 'lamb_scat.', found {sorted(branch_names)}")
 
     events_processed = 0
-    root_tree = uproot.open(f"{filename}:{tree_name}")
-    for chunk in root_tree.iterate(
-            filter_name=branches_wanted,
-            step_size=chunk_size,
-    ):
-        fill_histograms(hists, chunk)
+    for chunk in root_tree.iterate(["invts", lambda_branch], step_size=chunk_size, entry_stop=max_events):
+        fill_histograms(hists, chunk["invts"], chunk[lambda_branch])
+        events_processed += len(chunk)
 
-        events_processed += len(chunk["invts.Q2"])
-        if max_events and events_processed >= max_events:
-            break
-
+    if events_processed == 0:
+        raise RuntimeError(f"{filename}: no events read from the Evnts tree")
+    print(f"  {events_processed} events", flush=True)
     return hists
 
 
@@ -180,7 +177,7 @@ def process_file(filename, chunk_size=100_000, max_events=None):
 
 def plot_1d_comparison(hists_by_energy, var_key, outdir="plots", xlog=False):
     """
-    Plots the 1D histograms for the same variable across 3 energies on one figure.
+    Plots the 1D histograms for the same variable across the beam energies on one figure.
     hists_by_energy is a dict: { '5x41': <histdict>, '10x100': <histdict>, ... }
     var_key is the key in each histdict for the variable (e.g. "Q2", "xbj", etc.)
     """
@@ -197,7 +194,7 @@ def plot_1d_comparison(hists_by_energy, var_key, outdir="plots", xlog=False):
     # Plot each energy's histogram
     for energy, hdict in hists_by_energy.items():
         hist_obj = hdict[var_key]
-        _plot_fill_step(hist_obj, label=energy, color=COLORS[energy], alpha=0.3)
+        _plot_fill_step(hist_obj, label=energy, color=color_of(energy), alpha=0.3)
 
     # Set axis labels (take the label from one hist)
     any_hist = list(hists_by_energy.values())[0][var_key]
@@ -211,7 +208,7 @@ def plot_1d_comparison(hists_by_energy, var_key, outdir="plots", xlog=False):
     if xlog:
         ax.set_xscale("log")
 
-    ax.set_title(f"{var_key} comparison among 3 energies")
+    ax.set_title(f"{var_key} by beam energy ({len(hists_by_energy)} energies)")
     ax.legend(loc='best')
     fig.tight_layout()
     fig.savefig(os.path.join(outdir, f"compare_{var_key}.png"))

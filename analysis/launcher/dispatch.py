@@ -70,7 +70,9 @@ def build_argv(
     bind_args: list[str] = []
     for path in binds:
         bind_args.extend(["-B", f"{path}:{path}"])
-    return ["singularity", "exec", *bind_args, str(container), *argv]
+    # The host TMPDIR (e.g. /scratch/<user> on ifarm) does not exist inside the
+    # container; ROOT/cling then fails with "unable to make temporary file".
+    return ["singularity", "exec", "--env", "TMPDIR=/tmp", *bind_args, str(container), *argv]
 
 
 def _kwargs_to_flags(params: dict[str, Any]) -> list[str]:
@@ -151,19 +153,17 @@ def _submit_slurm(
         cpus_per_task=int(sbatch.get("cpus_per_task", 1)),
         slurm_account=sbatch.get("account", "eic"),
         slurm_partition=sbatch.get("partition", "production"),
+        nodes=1,
+        tasks_per_node=1,
         stderr_to_stdout=False,
     )
-    return executor.submit(_slurm_worker, list(argv), cwd)
-
-
-def _slurm_worker(argv: Sequence[str], cwd: Optional[Path]) -> int:
-    """Entry point pickled and run on a SLURM compute node."""
-    print(f"[slurm-worker] cwd: {cwd or Path.cwd()}", flush=True)
-    print(f"[slurm-worker] cmd: {_quote_cmd(argv)}", flush=True)
-    proc = subprocess.run(list(argv), cwd=str(cwd) if cwd else None)
-    if proc.returncode != 0:
-        sys.exit(proc.returncode)
-    return 0
+    # submitit pickles the callable by reference. A function of this package cannot be
+    # imported on the compute node (`analysis/` is not on its sys.path), so the job died
+    # with "No module named 'launcher'". CommandFunction lives in submitit itself; it runs
+    # the command, streams its output to the job log and raises on a non-zero exit code.
+    print(f"[slurm] {job_name} cmd: {_quote_cmd(argv)}", flush=True)
+    command = submitit.helpers.CommandFunction([str(a) for a in argv], cwd=str(cwd) if cwd else None, verbose=True)
+    return executor.submit(command)
 
 
 def _quote_cmd(argv: Sequence[str]) -> str:

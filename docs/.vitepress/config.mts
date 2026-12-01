@@ -15,7 +15,7 @@ export default defineConfig({
     // Enhanced theme configuration
     themeConfig: {
         // Logo (create a simple logo and place it in docs/public/)
-        logo: 'logo.png',
+        logo: '/logo.png',
 
         // Improved navigation
         nav: [
@@ -53,9 +53,24 @@ export default defineConfig({
             {
                 // Only the current campaign is shown here; older campaigns stay
                 // reachable via the Campaigns page (/campaigns).
-                text: 'Campaign 2026-11',
-                link: '/campaign-2026-11/campaign-2026-11',
+                text: 'Campaign 2026-12',
+                link: '/campaign-2026-12/campaign-2026-12',
+                collapsed: false,
                 items: [
+                    { text: 'Campaign page', link: '/campaign-2026-12/campaign-2026-12' },
+                    { text: 'Generator kinematics', link: '/campaign-2026-12/eg-kinematics' },
+                    { text: 'Generator by beam energy', link: '/campaign-2026-12/eg-beams-compare' },
+                    { text: 'Generator DIS variables', link: '/campaign-2026-12/mc-dis' },
+                    { text: 'Λ decays', link: '/campaign-2026-12/mcpart-lambda' },
+                    { text: 'Acceptance', link: '/campaign-2026-12/acceptance' },
+                    { text: 'Decay products by detector', link: '/campaign-2026-12/acceptance-detectors' },
+                    { text: 'Reco DIS, every column', link: '/campaign-2026-12/reco-dis-all' },
+                    { text: 'Reco DIS, 1D', link: '/campaign-2026-12/reco-dis-1d' },
+                    { text: 'Reco against true, 2D', link: '/campaign-2026-12/reco-dis-2d' },
+                    { text: 'Scattered electron', link: '/campaign-2026-12/scattered-electron' },
+                    { text: '−t from the Λ', link: '/campaign-2026-12/t-analysis' },
+                    { text: 'Beam direction and −t', link: '/campaign-2026-12/beam-t-error' },
+                    { text: 'Λ → n π⁰ in the ZDC', link: '/campaign-2026-12/multicalo-lambda' },
                 ]
             },
 

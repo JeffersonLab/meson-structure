@@ -35,7 +35,7 @@
   },
   "homepage": "https://jeffersonlab.github.io/meson-structure/",
   "devDependencies": {
-    "vitepress": "2.0.0-alpha.17",
+    "vitepress": "2.0.0-alpha.21",
     "vitepress-plugin-lightbox": "^1.0.3",
     "echarts": "^6.1.0"
   },

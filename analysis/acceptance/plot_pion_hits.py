@@ -28,8 +28,8 @@ def main():
         print(f"Error reading CSV: {e}", file=sys.stderr)
         sys.exit(1)
 
-    if 'z' not in df.columns or 'x' not in df.columns:
-        print("Error: CSV must contain 'z' and 'x' columns.", file=sys.stderr)
+    if 'hit_pos_z' not in df.columns or 'hit_pos_x' not in df.columns:
+        print("Error: CSV must contain 'hit_pos_z' and 'hit_pos_x' columns.", file=sys.stderr)
         sys.exit(1)
 
     print(f"Loaded {len(df)} hits.")
@@ -41,7 +41,7 @@ def main():
         fig, ax = plt.subplots(figsize=(20, 10))
 
     # Plot Z vs X
-    h = ax.hist2d(df.z, df.x, bins=500, cmap="viridis", norm="log", alpha=0.8)
+    h = ax.hist2d(df.hit_pos_z, df.hit_pos_x, bins=500, cmap="viridis", norm="log", alpha=0.8)
     
     ax.set_xlabel("Z (mm)")
     ax.set_ylabel("X (mm)")

@@ -91,7 +91,12 @@ def _run_one_analysis(
     meta = load_meta(folder)
 
     out_root = output_root or Path(campaign.get("analysis_output", str(analysis_dir / "out")))
-    log_dir = out_root / meta.name / "_logs"
+    # Optional campaign key `log_dir`: SLURM logs outside the output tree
+    # (JLab policy: job logs belong on /farm_out).
+    if campaign.get("log_dir"):
+        log_dir = Path(str(campaign.get("log_dir"))) / meta.name
+    else:
+        log_dir = out_root / meta.name / "_logs"
 
     if meta.mode == "once":
         energies: list[Optional[str]] = [None]

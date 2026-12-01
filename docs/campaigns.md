@@ -5,6 +5,20 @@ This page documents the meson structure simulation campaigns.
 > (!) For the list of files go to [DATA PAGE](data.md) 
 
 
+## Campaign 2026-12
+
+[Campaign 2026-12 Link](./campaign-2026-12/campaign-2026-12.md)
+
+Overview:
+- Machine background in time frames with reconstruction: per energy a signal sample, 200 ns frames
+  (signal in a fixed bunch crossing) and 2 µs frames from the same 100,000 signal events,
+  all through EICrecon and the CSV conversion.
+- Custom image `eicdev/eic-full:2026-12`: epic 26.12.0 without the ZDC LYSO calorimeter,
+  EICrecon 1.44.0 with the charged Λ → p π⁻ reconstruction.
+- Energies: 5x41 (signal only), 9x100, 9x130, 9x275 GeV; 500 events per file, 200 files per sample.
+- CSV tables from [eic2ai](https://github.com/sroai/eic2ai), stored as `*.csv.zip`.
+
+
 ## Campaign 2026-11
 
 [Campaign 2026-11 Link](./campaign-2026-11/campaign-2026-11.md)

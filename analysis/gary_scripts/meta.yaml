@@ -6,6 +6,11 @@
 # dictionaries), so run inside the campaign container.
 mode: per-energy
 use_container: true
+# RAD v1.0.0 (ConfigReaction::makeParticleMap) passes a non-boolean expression
+# to RDataFrame::Filter. ROOT 6.38 accepts it, ROOT 6.40 (eicdev eic-full 2026-12)
+# throws "expression does not evaluate to bool". Pin a ROOT 6.38 image here until
+# RAD is updated; the macro reads the files without the edm4eic dictionaries.
+container: "/cvmfs/singularity.opensciencegrid.org/eicweb/eic_xl:26.06-stable"
 
 # runner kwarg <- campaign.yaml key: reconstructed edm4eic files per energy.
 inputs:

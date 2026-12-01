@@ -25,6 +25,12 @@
 #include <TCanvas.h>
 #include <TMath.h>
 #include <fstream>
+#include <memory>
+#include <stdexcept>
+#include <TFile.h>
+#include <TTree.h>
+#include <TTreeReader.h>
+#include <TTreeReaderArray.h>
 
 #include "ePICFileStreamer.h"
 
@@ -64,7 +70,43 @@ void ProcessMCMatchedKLambda(std::vector<std::string> infiles={}, std::string ou
   for(auto file : infiles)
     std::cout << file << std::endl;
   rad::config::ePICReaction epic{"events",infiles};
-  epic.SetBeamsFromMC(); //for this file 0=ebeam 1=pbeam
+  // [meson-structure] EICrecon 1.44 (2026-12 campaign) no longer writes the
+  // MCBeamElectrons_objIdx / MCBeamProtons_objIdx index branches that epic-rad's
+  // SetBeamsFromMC() reads (MCBeamElectrons is a full collection now and
+  // MCBeamProtons became MCBeamHadrons). Find the two beam particles
+  // (generatorStatus 4) in MCParticles of the first event and use the
+  // index-based overload. In the 2026-12 files the order is 0=proton, 1=electron.
+  int beamElectronIndex = -1, beamIonIndex = -1;
+  std::string zdcLambdaCollection;
+  {
+    std::unique_ptr<TFile> probe{TFile::Open(infiles[0].c_str())};
+    TTreeReader reader("events", probe.get());
+    TTreeReaderArray<int> status(reader, "MCParticles.generatorStatus");
+    TTreeReaderArray<int> pdg(reader, "MCParticles.PDG");
+    // [meson-structure] The far-forward ZDC Lambda collection was renamed twice:
+    // ReconstructedFarForwardZDCLambdas -> ReconstructedLambdas (2026-07)
+    // -> ReconstructedLambdaCandidates (EICrecon 1.44, 2026-12). Take the one in the file.
+    TTree* events = probe->Get<TTree>("events");
+    for(const char* candidate : {"ReconstructedLambdaCandidates", "ReconstructedLambdas",
+                                 "ReconstructedFarForwardZDCLambdas"}){
+      if(events && events->GetBranch(candidate)){ zdcLambdaCollection = candidate; break; }
+    }
+    if(reader.Next()){
+      for(std::size_t i = 0; i < status.GetSize(); ++i){
+        if(status[i] != 4) continue;
+        if(pdg[i] == 11 && beamElectronIndex < 0) beamElectronIndex = i;
+        if(pdg[i] != 11 && beamIonIndex < 0) beamIonIndex = i;
+      }
+    }
+  }
+  if(beamElectronIndex < 0 || beamIonIndex < 0)
+    throw std::runtime_error("[macro] no beam electron / beam ion (generatorStatus 4) in MCParticles of " + infiles[0]);
+  if(zdcLambdaCollection.empty())
+    throw std::runtime_error("[macro] no far-forward ZDC Lambda collection in " + infiles[0]);
+  std::cout << "[macro] ZDC Lambda collection: " << zdcLambdaCollection << std::endl;
+  std::cout << "[macro] beam particles in MCParticles: electron index " << beamElectronIndex
+            << ", ion index " << beamIonIndex << std::endl;
+  epic.SetBeamsFromMC(beamElectronIndex, beamIonIndex);
   
   epic.AliasColumnsAndMatchWithMC();
   
@@ -89,7 +131,7 @@ void ProcessMCMatchedKLambda(std::vector<std::string> infiles={}, std::string ou
   // otherwise identical to MCMatchedZDCLambda (name="ZDClambda", alias="ZDC",
   // M_Lambda, threshold=10).
   //epic_particles.MCMatchedZDCLambda("Lambda");
-  epic_particles.MCMatchedParticle("ZDClambda", "Lambda", "ReconstructedLambdas",
+  epic_particles.MCMatchedParticle("ZDClambda", "Lambda", zdcLambdaCollection,
                                    "ZDC", rad::constant::M_Lambda(), 10);
   
   epic.Particles().Miss("missX",{rad::names::ScatEle().data(),"Lambda"});

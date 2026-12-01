@@ -1,0 +1,226 @@
+#!/usr/bin/env python3
+"""Write the website analysis pages of a campaign from its analysis output tree.
+
+Input is a copy of `<campaign base_dir>/analysis` (only the PNG files are needed):
+
+    rsync -a --prune-empty-dirs --include='*/' --include='*.png' --exclude='*' \
+        ifarm:/work/eic3/users/romanov/meson-structure-2026-12/analysis/ /some/dir/analysis-2026-12/
+
+    python tools/make_campaign_analysis_pages.py /some/dir/analysis-2026-12 --campaign 2026-12
+
+The script copies the plots to `docs/public/analysis/campaign-<campaign>/<analysis>/<energy>/`
+and writes one markdown page per entry of PAGES to `docs/campaign-<campaign>/`. The beam energy
+is removed from plot file names (`q2_9x130GeV.png` -> `q2.png`), so one plot has the same name
+at every energy and the energy selector of the page can switch between them.
+
+`--older-than` leaves out, in the sections marked `drop_stale`, the plots a later run did not
+rewrite (their content is from old inputs).
+Stdlib only. Re-run it after new analysis output arrives; it rewrites pages and plots.
+"""
+from __future__ import annotations
+
+import argparse
+import re
+import shutil
+import sys
+from dataclasses import dataclass, field
+from datetime import datetime
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DOCS_DIR = REPO_ROOT / "docs"
+ENERGIES = ["5x41", "9x100", "9x130", "9x275"]
+
+
+@dataclass
+class Section:
+    title: str
+    subdir: str = ""                 # folder below <analysis>/<energy>/
+    name_prefix: str = ""            # keep only plots whose file name starts with this
+    drop_stale: bool = False         # apply --older-than to this section
+
+
+@dataclass
+class Page:
+    slug: str                        # docs/campaign-<campaign>/<slug>.md
+    title: str
+    analysis: str                    # folder in the analysis output tree
+    intro: str
+    sections: list[Section] = field(default_factory=list)
+    per_energy: bool = True          # False: one set of plots for all energies
+    sample: str = "signal sample (K⁺Λ, no background), 100 000 events per beam energy"
+
+
+PAGES = [
+    Page("eg-kinematics", "Generator kinematics", "eg-kinematics",
+         "Momenta and angles of the beam particles, the scattered electron, the kaon and the Λ "
+         "in the event-generator files (before the afterburner). Script: `analysis/eg-kinematics`.",
+         [Section("Beam electron", name_prefix="inc_e_"), Section("Beam proton", name_prefix="inc_p_"),
+          Section("Scattered electron", name_prefix="scat_e_"), Section("Kaon", name_prefix="kaon_"),
+          Section("Λ", name_prefix="lambda_")],
+         sample="event-generator files, 10 000 000 events per beam energy (the campaign simulates the first 100 000)"),
+    Page("eg-beams-compare", "Generator distributions by beam energy", "eg-beams-compare",
+         "The same generator-level distribution overlaid for the four beam energies. "
+         "Script: `analysis/eg-beams-compare`.",
+         [Section("Distributions")], per_energy=False,
+         sample="event-generator files, 10 000 000 events per beam energy (the campaign simulates the first 100 000)"),
+    Page("mc-dis", "Generator DIS variables", "csv_mc_dis_analysis",
+         "DIS and spectator variables stored by the event generator, read from the `mc_dis` CSV table. "
+         "Script: `analysis/csv_mc_dis_analysis`.",
+         [Section("Distributions")]),
+    Page("mcpart-lambda", "Λ decays in the simulation", "csv_mcpart_lambda",
+         "Λ kinematics, decay channels and decay points from the Geant4 particle record "
+         "(`mcpart_lambda` CSV table). Script: `analysis/csv_mcpart_lambda`.",
+         [Section("Distributions")]),
+    Page("acceptance", "Acceptance of the Λ decay products", "acceptance",
+         "Where the proton and the π⁻ of Λ → p π⁻ leave hits, from the `acceptance_ppim*` CSV tables. "
+         "Script: `analysis/acceptance`.",
+         [Section("Hits per detector", "plot_detector_acceptance"),
+          Section("Proton hit positions", "plot_proton_hits"), Section("π⁻ hit positions", "plot_pion_hits")]),
+    Page("acceptance-detectors", "Decay products by detector", "antonio_scripts",
+         "Proton and π⁻ kinematics for the decay products seen in B0, the Roman Pots and LFHCAL, the decay "
+         "vertex position, and reconstructed against true DIS variables. Script: `analysis/antonio_scripts`.",
+         [Section("Proton", "prot"), Section("π⁻", "pimin"), Section("Decay vertex", "vertex"),
+          Section("Reconstructed against true DIS variables", "compare_reco")]),
+    Page("reco-dis-all", "Reconstructed DIS table, every column", "csv_reco_dis_analysis",
+         "One histogram per column of the `reco_dis` CSV table: the DIS variables of each reconstruction "
+         "method, the scattered electron, the far-forward Λ and the truth columns. "
+         "Script: `analysis/csv_reco_dis_analysis/reco_dis_all.py`.",
+         [Section("Columns", "reco_dis_all", drop_stale=True)]),
+    Page("reco-dis-1d", "Reconstructed DIS variables, 1D", "csv_reco_dis_analysis",
+         "Distributions of the reconstructed DIS variables by method. "
+         "Script: `analysis/csv_reco_dis_analysis/csv_reco_dis_analysis.py`.",
+         [Section("Histograms", "csv_reco_dis_analysis/1d_histograms")]),
+    Page("reco-dis-2d", "Reconstructed against true, 2D", "csv_reco_dis_analysis",
+         "Reconstructed quantity against its true value. "
+         "Script: `analysis/csv_reco_dis_analysis/csv_reco_dis_analysis.py`.",
+         [Section("Correlations", "csv_reco_dis_analysis/2d_correlations")]),
+    Page("scattered-electron", "Scattered electron", "csv_reco_dis_analysis",
+         "Reconstructed scattered electron against the generated one. "
+         "Script: `analysis/csv_reco_dis_analysis/scattered_electron.py`.",
+         [Section("Plots", "scattered_electron")]),
+    Page("t-analysis", "−t from the Λ", "csv_reco_dis_analysis",
+         "−t computed from the generated and from the reconstructed far-forward Λ, against the true value. "
+         "Script: `analysis/csv_reco_dis_analysis` (t analysis).",
+         [Section("2D", "t_analysis/plots"),
+          Section("1D", "t_analysis/plots_1d")]),
+    Page("beam-t-error", "Beam direction and the −t error", "csv_reco_dis_analysis",
+         "How the event-by-event beam proton direction changes −t. "
+         "Script: `analysis/csv_reco_dis_analysis/beam_t_error.py`.",
+         [Section("Summary", "beam_t_error"), Section("1D", "beam_t_error/plots_1d"),
+          Section("2D", "beam_t_error/plots_2d")]),
+    Page("multicalo-lambda", "Λ → n π⁰ in the ZDC", "multicalo-lambda",
+         "Λ reconstructed from the neutral decay in the zero-degree calorimeter: spectra, efficiency, "
+         "kinematic coverage and projected relative errors. Script: `analysis/multicalo-lambda` as it was "
+         "before the refactoring into `analysis/kaon-lambda`, with the collection names of EICrecon 1.44.",
+         [Section("Plots")]),
+]
+
+
+def strip_energy(file_name: str, energy: str) -> str:
+    """`q2_9x130GeV.png` -> `q2.png`, `spectrum_9x130_all.png` -> `spectrum_all.png`."""
+    name = file_name.replace(f"_{energy}GeV", "")
+    name = name.replace(f"_{energy}_", "_")
+    return name.replace(f"_{energy}.", ".")
+
+
+def plot_title(file_name: str) -> str:
+    stem = Path(file_name).stem
+    stem = re.sub(r"^(plot_|hist_1d_|hist_)", "", stem)
+    return stem.replace("_", " ")
+
+
+def collect(source: Path, section: Section, energy: str | None, older_than: float | None) -> dict[str, Path]:
+    """Plot name on the website -> source file, for one section and one energy."""
+    folder = (source / section.subdir).resolve()
+    if not folder.is_dir():
+        return {}
+    plots: dict[str, Path] = {}
+    for path in sorted(folder.glob("*.png")):
+        if section.drop_stale and older_than is not None and path.stat().st_mtime < older_than:
+            continue
+        name = strip_energy(path.name, energy) if energy else path.name
+        if section.name_prefix and not name.startswith(section.name_prefix):
+            continue
+        plots[name] = path
+    return plots
+
+
+def write_page(page: Page, analysis_root: Path, campaign: str, older_than: float | None) -> tuple[int, list[str]]:
+    public_base = f"/analysis/campaign-{campaign}/{page.slug}"
+    public_dir = DOCS_DIR / "public" / "analysis" / f"campaign-{campaign}" / page.slug
+    if public_dir.exists():
+        shutil.rmtree(public_dir)
+    warnings: list[str] = []
+    copied = 0
+    lines: list[str] = []
+    energies = [e for e in ENERGIES if (analysis_root / page.analysis / e).is_dir()] if page.per_energy else []
+
+    if page.per_energy:
+        lines += ["<script setup>", "const sources = {"]
+        lines += [f"  '{e.replace('x', '×')} GeV': '{public_base}/{e}/'," for e in energies]
+        lines += ["}", "</script>", ""]
+    lines += [f"# {page.title}", "", f"Campaign [{campaign}](./campaign-{campaign}.md), {page.sample}.", "", page.intro, ""]
+    if page.per_energy:
+        lines += ["The selector switches the beam energy or shows two energies side by side.", "",
+                  '<PlotCompareViewer :sources="sources" default-mode="9×130 GeV">', ""]
+
+    for index, section in enumerate(page.sections):
+        section_folder = f"{index + 1:02d}"          # keeps plots of different folders apart
+        lines += [f"## {section.title}", ""]
+        if not page.per_energy:
+            plots = collect(analysis_root / page.analysis, section, None, older_than)
+            for name, path in plots.items():
+                target = public_dir / name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(path, target)
+                copied += 1
+                lines += [f"### {plot_title(name)}", "", f"![{plot_title(name)}]({public_base}/{name})", ""]
+            continue
+        per_energy = {e: collect(analysis_root / page.analysis / e, section, e, older_than) for e in energies}
+        names = sorted(set().union(*[set(p) for p in per_energy.values()]))
+        for name in names:
+            missing = [e for e in energies if name not in per_energy[e]]
+            if missing:
+                warnings.append(f"{page.slug}: {name} missing at {', '.join(missing)}")
+            for energy in energies:
+                if name in per_energy[energy]:
+                    target = public_dir / energy / section_folder / name
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(per_energy[energy][name], target)
+                    copied += 1
+            lines += ["<VerticalComparePlot", f'  plot-name="{section_folder}/{name}"',
+                      f'  title="{plot_title(name)}"', "/>", ""]
+        if not names:
+            warnings.append(f"{page.slug}: section '{section.title}' has no plots")
+    if page.per_energy:
+        lines += ["</PlotCompareViewer>", ""]
+
+    page_path = DOCS_DIR / f"campaign-{campaign}" / f"{page.slug}.md"
+    page_path.parent.mkdir(parents=True, exist_ok=True)
+    page_path.write_text("\n".join(lines), encoding="utf-8")
+    return copied, warnings
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("analysis_root", type=Path, help="Copy of <campaign base_dir>/analysis.")
+    parser.add_argument("--campaign", default="2026-12")
+    parser.add_argument("--older-than", default=None,
+                        help="Leave out plots last written before this local time, e.g. '2026-12-01 00:40'.")
+    args = parser.parse_args()
+    older_than = datetime.strptime(args.older_than, "%Y-%m-%d %H:%M").timestamp() if args.older_than else None
+
+    total = 0
+    for page in PAGES:
+        copied, warnings = write_page(page, args.analysis_root, args.campaign, older_than)
+        total += copied
+        print(f"[pages] {page.slug:24s} {copied:5d} plots")
+        for warning in warnings:
+            print(f"        WARNING {warning}", file=sys.stderr)
+    print(f"[pages] {total} plots copied")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

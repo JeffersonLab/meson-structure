@@ -32,6 +32,7 @@
         <img
           :src="img.src"
           :alt="img.alt"
+          loading="lazy"
           @error="handleImageError"
           class="plot-image"
           data-zoomable
