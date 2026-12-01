@@ -257,18 +257,18 @@ def calculate_angles_and_fill(hists, df):
     print("\nCalculating angles and filling histograms...")
     
     # Clean data - remove rows with missing momentum components
-    beam_mask = (df['mc_beam_prot_px'].notna() & 
-                 df['mc_beam_prot_py'].notna() & 
-                 df['mc_beam_prot_pz'].notna())
+    beam_mask = (df['mc_beam_prot_mom_x'].notna() & 
+                 df['mc_beam_prot_mom_y'].notna() & 
+                 df['mc_beam_prot_mom_z'].notna())
     
-    lambda_mask = (df['mc_lam_px'].notna() & 
-                   df['mc_lam_py'].notna() & 
-                   df['mc_lam_pz'].notna())
+    lambda_mask = (df['mc_lam_mom_x'].notna() & 
+                   df['mc_lam_mom_y'].notna() & 
+                   df['mc_lam_mom_z'].notna())
     
     # Get beam proton momentum vectors
-    beam_px = df.loc[beam_mask, 'mc_beam_prot_px'].values
-    beam_py = df.loc[beam_mask, 'mc_beam_prot_py'].values
-    beam_pz = df.loc[beam_mask, 'mc_beam_prot_pz'].values
+    beam_px = df.loc[beam_mask, 'mc_beam_prot_mom_x'].values
+    beam_py = df.loc[beam_mask, 'mc_beam_prot_mom_y'].values
+    beam_pz = df.loc[beam_mask, 'mc_beam_prot_mom_z'].values
     beam_vectors = np.column_stack([beam_px, beam_py, beam_pz])
     
     # Z-axis vector
@@ -307,9 +307,9 @@ def calculate_angles_and_fill(hists, df):
     
     # 4. Angle between Lambda and z-axis, plus pt and pz
     if lambda_mask.sum() > 0:
-        lambda_px = df.loc[lambda_mask, 'mc_lam_px'].values
-        lambda_py = df.loc[lambda_mask, 'mc_lam_py'].values
-        lambda_pz = df.loc[lambda_mask, 'mc_lam_pz'].values
+        lambda_px = df.loc[lambda_mask, 'mc_lam_mom_x'].values
+        lambda_py = df.loc[lambda_mask, 'mc_lam_mom_y'].values
+        lambda_pz = df.loc[lambda_mask, 'mc_lam_mom_z'].values
         lambda_vectors = np.column_stack([lambda_px, lambda_py, lambda_pz])
         
         # Calculate and fill Lambda z-angle
@@ -330,14 +330,14 @@ def calculate_angles_and_fill(hists, df):
     # 5. Angle between beam proton and Lambda
     combined_mask = beam_mask & lambda_mask
     if combined_mask.sum() > 0:
-        beam_px = df.loc[combined_mask, 'mc_beam_prot_px'].values
-        beam_py = df.loc[combined_mask, 'mc_beam_prot_py'].values
-        beam_pz = df.loc[combined_mask, 'mc_beam_prot_pz'].values
+        beam_px = df.loc[combined_mask, 'mc_beam_prot_mom_x'].values
+        beam_py = df.loc[combined_mask, 'mc_beam_prot_mom_y'].values
+        beam_pz = df.loc[combined_mask, 'mc_beam_prot_mom_z'].values
         beam_vectors = np.column_stack([beam_px, beam_py, beam_pz])
         
-        lambda_px = df.loc[combined_mask, 'mc_lam_px'].values
-        lambda_py = df.loc[combined_mask, 'mc_lam_py'].values
-        lambda_pz = df.loc[combined_mask, 'mc_lam_pz'].values
+        lambda_px = df.loc[combined_mask, 'mc_lam_mom_x'].values
+        lambda_py = df.loc[combined_mask, 'mc_lam_mom_y'].values
+        lambda_pz = df.loc[combined_mask, 'mc_lam_mom_z'].values
         lambda_vectors = np.column_stack([lambda_px, lambda_py, lambda_pz])
         
         beam_lambda_angles = []
@@ -359,9 +359,9 @@ def calculate_angles_and_fill(hists, df):
         t_diff = df.loc[t_mask, 'mc_lam_exp_t'].values - df.loc[t_mask, 'mc_true_t'].values
         
         # Calculate experimental beam angles for these events
-        beam_px = df.loc[t_mask, 'mc_beam_prot_px'].values
-        beam_py = df.loc[t_mask, 'mc_beam_prot_py'].values
-        beam_pz = df.loc[t_mask, 'mc_beam_prot_pz'].values
+        beam_px = df.loc[t_mask, 'mc_beam_prot_mom_x'].values
+        beam_py = df.loc[t_mask, 'mc_beam_prot_mom_y'].values
+        beam_pz = df.loc[t_mask, 'mc_beam_prot_mom_z'].values
         beam_vectors = np.column_stack([beam_px, beam_py, beam_pz])
         
         exp_mc_angles = []
@@ -379,14 +379,14 @@ def calculate_angles_and_fill(hists, df):
     
     # 7. 2D: Lambda angle vs beam angle
     if combined_mask.sum() > 0:
-        beam_px = df.loc[combined_mask, 'mc_beam_prot_px'].values
-        beam_py = df.loc[combined_mask, 'mc_beam_prot_py'].values
-        beam_pz = df.loc[combined_mask, 'mc_beam_prot_pz'].values
+        beam_px = df.loc[combined_mask, 'mc_beam_prot_mom_x'].values
+        beam_py = df.loc[combined_mask, 'mc_beam_prot_mom_y'].values
+        beam_pz = df.loc[combined_mask, 'mc_beam_prot_mom_z'].values
         beam_vectors = np.column_stack([beam_px, beam_py, beam_pz])
         
-        lambda_px = df.loc[combined_mask, 'mc_lam_px'].values
-        lambda_py = df.loc[combined_mask, 'mc_lam_py'].values
-        lambda_pz = df.loc[combined_mask, 'mc_lam_pz'].values
+        lambda_px = df.loc[combined_mask, 'mc_lam_mom_x'].values
+        lambda_py = df.loc[combined_mask, 'mc_lam_mom_y'].values
+        lambda_pz = df.loc[combined_mask, 'mc_lam_mom_z'].values
         lambda_vectors = np.column_stack([lambda_px, lambda_py, lambda_pz])
         
         beam_z_angles = calculate_angle_between_vectors(beam_vectors, z_axis) * 1000
@@ -402,9 +402,9 @@ def calculate_angles_and_fill(hists, df):
     if t_mask.sum() > 0:
         t_diff = df.loc[t_mask, 'mc_lam_exp_t'].values - df.loc[t_mask, 'mc_true_t'].values
         
-        lambda_px = df.loc[t_mask, 'mc_lam_px'].values
-        lambda_py = df.loc[t_mask, 'mc_lam_py'].values
-        lambda_pz = df.loc[t_mask, 'mc_lam_pz'].values
+        lambda_px = df.loc[t_mask, 'mc_lam_mom_x'].values
+        lambda_py = df.loc[t_mask, 'mc_lam_mom_y'].values
+        lambda_pz = df.loc[t_mask, 'mc_lam_mom_z'].values
         lambda_vectors = np.column_stack([lambda_px, lambda_py, lambda_pz])
         
         lambda_z_angles = calculate_angle_between_vectors(lambda_vectors, z_axis) * 1000
@@ -418,9 +418,9 @@ def calculate_angles_and_fill(hists, df):
     # 9. 2D: t error vs beam angle error
     if t_mask.sum() > 0:
         # Calculate beam angle error (difference from nominal 25 mrad)
-        beam_px = df.loc[t_mask, 'mc_beam_prot_px'].values
-        beam_py = df.loc[t_mask, 'mc_beam_prot_py'].values
-        beam_pz = df.loc[t_mask, 'mc_beam_prot_pz'].values
+        beam_px = df.loc[t_mask, 'mc_beam_prot_mom_x'].values
+        beam_py = df.loc[t_mask, 'mc_beam_prot_mom_y'].values
+        beam_pz = df.loc[t_mask, 'mc_beam_prot_mom_z'].values
         beam_vectors = np.column_stack([beam_px, beam_py, beam_pz])
         
         beam_z_angles = calculate_angle_between_vectors(beam_vectors, z_axis) * 1000
@@ -720,16 +720,16 @@ def main():
     # Perform beam rotation sensitivity analysis
     # Detect beam mode from data if available
     beam_mode = 275.0  # Default
-    if 'mc_beam_prot_pz' in df.columns:
-        avg_beam_pz = df['mc_beam_prot_pz'].dropna().abs().mean()
+    if 'mc_beam_prot_mom_z' in df.columns:
+        avg_beam_pz = df['mc_beam_prot_mom_z'].dropna().abs().mean()
         beam_mode = detect_beam_mode(avg_beam_pz)
     
     # Calculate average Lambda momentum from MC data
     lambda_momentum_avg = None
-    if all(col in df.columns for col in ['mc_lam_px', 'mc_lam_py', 'mc_lam_pz']):
-        lambda_px = df['mc_lam_px'].dropna()
-        lambda_py = df['mc_lam_py'].dropna()
-        lambda_pz = df['mc_lam_pz'].dropna()
+    if all(col in df.columns for col in ['mc_lam_mom_x', 'mc_lam_mom_y', 'mc_lam_mom_z']):
+        lambda_px = df['mc_lam_mom_x'].dropna()
+        lambda_py = df['mc_lam_mom_y'].dropna()
+        lambda_pz = df['mc_lam_mom_z'].dropna()
         
         if len(lambda_px) > 0 and len(lambda_py) > 0 and len(lambda_pz) > 0:
             # Calculate momentum magnitude for each Lambda

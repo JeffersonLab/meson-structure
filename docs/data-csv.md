@@ -25,6 +25,20 @@ msf_ev1000_0001.reco_particles.csv
 All scripts that make EDM4HEP to CSV conversion are located at 
 [csv_convert](https://github.com/JeffersonLab/meson-structure/tree/main/csv_convert) dir.
 
+## Column vocabulary (since 2026-09-30)
+
+Every column is `<prefix>_<quantity>` from one vocabulary shared by all tables. The prefix names the
+object (`lam`, `prot`, `pimin`, `neut`, `pizero`, `gamone`, `gamtwo`, `elec`, `rec`, `hit`, `prt`, ...), the
+quantity is one of: `index`, `pdg`, `gen_status`, `sim_status`, `mass`, `energy`, `charge`, `mom_x/y/z`,
+`vtx_time`, `vtx_pos_x/y/z`, `end_pos_x/y/z`, `n_parents`, `n_daughters`, `ref_pos_x/y/z`, `pid_goodness`,
+`type`, `n_clusters`, ..., `cov_*`, `pos_x/y/z`, `edep`, `time`, `path_length`, `collection`. The event
+index is `evt` in every table.
+
+Files converted before 2026-09-30 carry the older names (`event`, `lam_id`, `lam_gen`, `lam_px`, `lam_vx`,
+`lam_epx`, `lam_time`, `lam_nd`, `lam_np`, `elec_px`, `id`, `px`, `x`, `eDep`, ...). The table that maps
+them lives in `simulation-pipeline/eic2ai/column_renames.py`; load an older file with
+`df.rename(columns=column_renames.OLD_TO_NEW["mcpart_lambda"])`. Rows never changed.
+
 ## Table definitions
  
 For analyzing data, we can work with multiple CSV files that contain related information.
@@ -68,13 +82,13 @@ With python and pandas it is easy to organize them joined tables like
 - Conversion script: [csv_convert/csv_mc_dis.cxx](https://github.com/JeffersonLab/meson-structure/blob/main/csv_convert/csv_mc_dis.cxx)
 
 True event level values that come from the event generator.
-`event` - evnet id in file, the rest of the names correspond to table: 
+`evt` - evnet id in file, the rest of the names correspond to table: 
 [mc-variables](mc-variables)
 
 Columns: 
 
 ```
-event
+evt
 alphas
 mx2
 nu
@@ -148,14 +162,14 @@ The script calculates several t-values (momentum transfer squared) using differe
 
 For the reconstructed scattered electron (from the Electron method):
 
-1.  `elec_id`              - Particle index in ReconstructedParticles collection
+1.  `elec_index`              - Particle index in ReconstructedParticles collection
 2.  `elec_energy`          - Total energy [GeV]
-3.  `elec_px`              - Momentum x-component [GeV/c]
-4.  `elec_py`              - Momentum y-component [GeV/c]
-5.  `elec_pz`              - Momentum z-component [GeV/c]
-6.  `elec_ref_x`           - Reference point x-coordinate
-7.  `elec_ref_y`           - Reference point y-coordinate
-8.  `elec_ref_z`           - Reference point z-coordinate
+3.  `elec_mom_x`              - Momentum x-component [GeV/c]
+4.  `elec_mom_y`              - Momentum y-component [GeV/c]
+5.  `elec_mom_z`              - Momentum z-component [GeV/c]
+6.  `elec_ref_pos_x`           - Reference point x-coordinate
+7.  `elec_ref_pos_y`           - Reference point y-coordinate
+8.  `elec_ref_pos_z`           - Reference point z-coordinate
 9.  `elec_pid_goodness`    - Particle ID quality metric
 10. `elec_type`            - Reconstruction type flag
 11. `elec_n_clusters`      - Number of associated clusters
@@ -165,40 +179,40 @@ For the reconstructed scattered electron (from the Electron method):
 
 #### MC Scattered Electron Momentum
 
-1. `mc_elec_px` - MC truth scattered electron px [GeV/c]
-2. `mc_elec_py` - MC truth scattered electron py [GeV/c]
-3. `mc_elec_pz` - MC truth scattered electron pz [GeV/c]
+1. `mc_elec_mom_x` - MC truth scattered electron px [GeV/c]
+2. `mc_elec_mom_y` - MC truth scattered electron py [GeV/c]
+3. `mc_elec_mom_z` - MC truth scattered electron pz [GeV/c]
 
 #### Lambda Momentum Columns
 
 MC truth Lambda:
-1. `mc_lam_px` - MC Lambda px [GeV/c]
-2. `mc_lam_py` - MC Lambda py [GeV/c]
-3. `mc_lam_pz` - MC Lambda pz [GeV/c]
+1. `mc_lam_mom_x` - MC Lambda px [GeV/c]
+2. `mc_lam_mom_y` - MC Lambda py [GeV/c]
+3. `mc_lam_mom_z` - MC Lambda pz [GeV/c]
 
 Far-forward reconstructed Lambda:
-1. `ff_lam_px` - Far-forward Lambda px [GeV/c]
-2. `ff_lam_py` - Far-forward Lambda py [GeV/c]
-3. `ff_lam_pz` - Far-forward Lambda pz [GeV/c]
+1. `ff_lam_mom_x` - Far-forward Lambda px [GeV/c]
+2. `ff_lam_mom_y` - Far-forward Lambda py [GeV/c]
+3. `ff_lam_mom_z` - Far-forward Lambda pz [GeV/c]
 
 #### Beam Particle Momentum Columns
 
 MC beam proton:
-1. `mc_beam_prot_px` - Beam proton px [GeV/c]
-2. `mc_beam_prot_py` - Beam proton py [GeV/c]
-3. `mc_beam_prot_pz` - Beam proton pz [GeV/c]
+1. `mc_beam_prot_mom_x` - Beam proton px [GeV/c]
+2. `mc_beam_prot_mom_y` - Beam proton py [GeV/c]
+3. `mc_beam_prot_mom_z` - Beam proton pz [GeV/c]
 
 MC beam electron:
-1. `mc_beam_elec_px` - Beam electron px [GeV/c]
-2. `mc_beam_elec_py` - Beam electron py [GeV/c]
-3. `mc_beam_elec_pz` - Beam electron pz [GeV/c]
+1. `mc_beam_elec_mom_x` - Beam electron px [GeV/c]
+2. `mc_beam_elec_mom_y` - Beam electron py [GeV/c]
+3. `mc_beam_elec_mom_z` - Beam electron pz [GeV/c]
 
-`event` is the first column = event number. 
+`evt` is the first column = event number. 
 
 So the complete column list is:
 
 ```
-event,
+evt,
 da_x,da_q2,da_y,da_nu,da_w,
 esigma_x,esigma_q2,esigma_y,esigma_nu,esigma_w,
 electron_x,electron_q2,electron_y,electron_nu,electron_w,
@@ -207,12 +221,12 @@ ml_x,ml_q2,ml_y,ml_nu,ml_w,
 sigma_x,sigma_q2,sigma_y,sigma_nu,sigma_w,
 mc_x,mc_q2,mc_y,mc_nu,mc_w,
 mc_true_t,mc_lam_tb_t,mc_lam_exp_t,ff_lam_tb_t,ff_lam_exp_t,
-elec_id,elec_energy,elec_px,elec_py,elec_pz,elec_ref_x,elec_ref_y,elec_ref_z,elec_pid_goodness,elec_type,elec_n_clusters,elec_n_tracks,elec_n_particles,elec_n_particle_ids,
-mc_elec_px,mc_elec_py,mc_elec_pz,
-mc_lam_px,mc_lam_py,mc_lam_pz,
-ff_lam_px,ff_lam_py,ff_lam_pz,
-mc_beam_prot_px,mc_beam_prot_py,mc_beam_prot_pz,
-mc_beam_elec_px,mc_beam_elec_py,mc_beam_elec_pz
+elec_index,elec_energy,elec_mom_x,elec_mom_y,elec_mom_z,elec_ref_pos_x,elec_ref_pos_y,elec_ref_pos_z,elec_pid_goodness,elec_type,elec_n_clusters,elec_n_tracks,elec_n_particles,elec_n_particle_ids,
+mc_elec_mom_x,mc_elec_mom_y,mc_elec_mom_z,
+mc_lam_mom_x,mc_lam_mom_y,mc_lam_mom_z,
+ff_lam_mom_x,ff_lam_mom_y,ff_lam_mom_z,
+mc_beam_prot_mom_x,mc_beam_prot_mom_y,mc_beam_prot_mom_z,
+mc_beam_elec_mom_x,mc_beam_elec_mom_y,mc_beam_elec_mom_z
 ```
 
 Notes:
@@ -245,26 +259,26 @@ Prefixes (each has the same parameters after)
 
 For each particle prefix, the next columns are saved: 
 
-1.  `{0}_id`     -   id - particle index in MCParticles table
+1.  `{0}_index`     -   id - particle index in MCParticles table
 2.  `{0}_pdg`    -   pdg - particle PDG
-3.  `{0}_gen`    -   gen - Generator Status (1 stable... probably)
-4.  `{0}_sim`    -   sim - Simulation Status (by Geant4)
-5.  `{0}_px`     -   px - Momentum
-6.  `{0}_py`     -   py
-7.  `{0}_pz`     -   pz
-8.  `{0}_vx`     -   vx - Origin vertex information
-9.  `{0}_vy`     -   vy
-10. `{0}_vz`     -   vz
-11. `{0}_epx`    -   epx - End Point (decay, or out of detector)
-12. `{0}_epy`    -   epy
-13. `{0}_epz`    -   epz
-14. `{0}_time`   -   time - Time of origin
-15. `{0}_nd`     -   nd - Number of daughters
-16. `{0}_np`     -   np - Number of parents
+3.  `{0}_gen_status`    -   gen - Generator Status (1 stable... probably)
+4.  `{0}_sim_status`    -   sim - Simulation Status (by Geant4)
+5.  `{0}_mom_x`     -   px - Momentum
+6.  `{0}_mom_y`     -   py
+7.  `{0}_mom_z`     -   pz
+8.  `{0}_vtx_pos_x`     -   vx - Origin vertex information
+9.  `{0}_vtx_pos_y`     -   vy
+10. `{0}_vtx_pos_z`     -   vz
+11. `{0}_end_pos_x`    -   epx - End Point (decay, or out of detector)
+12. `{0}_end_pos_y`    -   epy
+13. `{0}_end_pos_z`    -   epz
+14. `{0}_vtx_time`   -   time - Time of origin
+15. `{0}_n_daughters`     -   nd - Number of daughters
+16. `{0}_n_parents`     -   np - Number of parents
 
 In addition to the particle blocks, each row starts with two **event/decay** columns:
 
-1. `event`          — event number (primary key).
+1. `evt`          — event number (primary key).
 2. `lam_is_first`   — `1` if this Λ is the first Λ encountered in the event (the generated
    spectator Λ), else `0`. One row per Λ is written, so files can contain multiple rows
    per event if more than one Λ appears.
@@ -286,20 +300,20 @@ In addition to the particle blocks, each row starts with two **event/decay** col
 So in the end the columns are:
 
 ```yaml
-event,lam_is_first,lam_decay,
-lam_id,lam_pdg,lam_gen,lam_sim,lam_px,lam_py,lam_pz,lam_vx,lam_vy,lam_vz,lam_epx,lam_epy,lam_epz,lam_time,lam_nd,lam_np,
-prot_id,prot_pdg,prot_gen,prot_sim,prot_px,prot_py,prot_pz,prot_vx,prot_vy,prot_vz,prot_epx,prot_epy,prot_epz,prot_time,prot_nd,prot_np,
-pimin_id,pimin_pdg,pimin_gen,pimin_sim,pimin_px,pimin_py,pimin_pz,pimin_vx,pimin_vy,pimin_vz,pimin_epx,pimin_epy,pimin_epz,pimin_time,pimin_nd,pimin_np,
-neut_id,neut_pdg,neut_gen,neut_sim,neut_px,neut_py,neut_pz,neut_vx,neut_vy,neut_vz,neut_epx,neut_epy,neut_epz,neut_time,neut_nd,neut_np,
-pizero_id,pizero_pdg,pizero_gen,pizero_sim,pizero_px,pizero_py,pizero_pz,pizero_vx,pizero_vy,pizero_vz,pizero_epx,pizero_epy,pizero_epz,pizero_time,pizero_nd,pizero_np,
-gamone_id,gamone_pdg,gamone_gen,gamone_sim,gamone_px,gamone_py,gamone_pz,gamone_vx,gamone_vy,gamone_vz,gamone_epx,gamone_epy,gamone_epz,gamone_time,gamone_nd,gamone_np,
-gamtwo_id,gamtwo_pdg,gamtwo_gen,gamtwo_sim,gamtwo_px,gamtwo_py,gamtwo_pz,gamtwo_vx,gamtwo_vy,gamtwo_vz,gamtwo_epx,gamtwo_epy,gamtwo_epz,gamtwo_time,gamtwo_nd,gamtwo_np
+evt,lam_is_first,lam_decay,
+lam_index,lam_pdg,lam_gen_status,lam_sim_status,lam_mom_x,lam_mom_y,lam_mom_z,lam_vtx_pos_x,lam_vtx_pos_y,lam_vtx_pos_z,lam_end_pos_x,lam_end_pos_y,lam_end_pos_z,lam_vtx_time,lam_n_daughters,lam_n_parents,
+prot_index,prot_pdg,prot_gen_status,prot_sim_status,prot_mom_x,prot_mom_y,prot_mom_z,prot_vtx_pos_x,prot_vtx_pos_y,prot_vtx_pos_z,prot_end_pos_x,prot_end_pos_y,prot_end_pos_z,prot_vtx_time,prot_n_daughters,prot_n_parents,
+pimin_index,pimin_pdg,pimin_gen_status,pimin_sim_status,pimin_mom_x,pimin_mom_y,pimin_mom_z,pimin_vtx_pos_x,pimin_vtx_pos_y,pimin_vtx_pos_z,pimin_end_pos_x,pimin_end_pos_y,pimin_end_pos_z,pimin_vtx_time,pimin_n_daughters,pimin_n_parents,
+neut_index,neut_pdg,neut_gen_status,neut_sim_status,neut_mom_x,neut_mom_y,neut_mom_z,neut_vtx_pos_x,neut_vtx_pos_y,neut_vtx_pos_z,neut_end_pos_x,neut_end_pos_y,neut_end_pos_z,neut_vtx_time,neut_n_daughters,neut_n_parents,
+pizero_index,pizero_pdg,pizero_gen_status,pizero_sim_status,pizero_mom_x,pizero_mom_y,pizero_mom_z,pizero_vtx_pos_x,pizero_vtx_pos_y,pizero_vtx_pos_z,pizero_end_pos_x,pizero_end_pos_y,pizero_end_pos_z,pizero_vtx_time,pizero_n_daughters,pizero_n_parents,
+gamone_index,gamone_pdg,gamone_gen_status,gamone_sim_status,gamone_mom_x,gamone_mom_y,gamone_mom_z,gamone_vtx_pos_x,gamone_vtx_pos_y,gamone_vtx_pos_z,gamone_end_pos_x,gamone_end_pos_y,gamone_end_pos_z,gamone_vtx_time,gamone_n_daughters,gamone_n_parents,
+gamtwo_index,gamtwo_pdg,gamtwo_gen_status,gamtwo_sim_status,gamtwo_mom_x,gamtwo_mom_y,gamtwo_mom_z,gamtwo_vtx_pos_x,gamtwo_vtx_pos_y,gamtwo_vtx_pos_z,gamtwo_end_pos_x,gamtwo_end_pos_y,gamtwo_end_pos_z,gamtwo_vtx_time,gamtwo_n_daughters,gamtwo_n_parents
 ```
 
 Notes:
 
 - Particles may not be decayed. E.g. Lambda may just go outside of detector designated volume,
-  in this case `lam_nd` - Number of daughters will be 0 and the rest of columns will be null.
+  in this case `lam_n_daughters` - Number of daughters will be 0 and the rest of columns will be null.
 - Particle-block columns that don't apply to the observed decay channel are left empty
   (e.g. `neut_*`, `pizero_*`, `gamone_*`, `gamtwo_*` are empty when `lam_decay == 1`).
 
@@ -318,7 +332,7 @@ that detector collection.
 Column prefix (identical to `mcpart_lambda`):
 
 ```yaml
-event,lam_is_first,lam_decay,
+evt,lam_is_first,lam_decay,
 <lam_*>, <prot_*>, <pimin_*>, <neut_*>, <pizero_*>, <gamone_*>, <gamtwo_*>
 ```
 
@@ -349,9 +363,9 @@ Gamma-two in ECALs (same three):
 Full header ordering:
 
 ```yaml
-event,lam_is_first,lam_decay,
-lam_id,…,lam_np, prot_id,…,prot_np, pimin_id,…,pimin_np,
-neut_id,…,neut_np, pizero_id,…,pizero_np, gamone_id,…,gamone_np, gamtwo_id,…,gamtwo_np,
+evt,lam_is_first,lam_decay,
+lam_index,…,lam_n_parents, prot_index,…,prot_n_parents, pimin_index,…,pimin_n_parents,
+neut_index,…,neut_n_parents, pizero_index,…,pizero_n_parents, gamone_index,…,gamone_n_parents, gamtwo_index,…,gamtwo_n_parents,
 neut_HcalFarForwardZDCHits, neut_HcalEndcapPInsertHits, neut_LFHCALHits,
 gamone_EcalFarForwardZDCHits, gamtwo_EcalFarForwardZDCHits,
 gamone_B0ECalHits,             gamtwo_B0ECalHits,
@@ -405,8 +419,8 @@ Flag rule: `1` if the particle has at least one hit (tracker:
 Full header ordering:
 
 ```yaml
-event,lam_is_first,lam_decay,
-lam_id,…,lam_np, prot_id,…,prot_np, pimin_id,…,pimin_np,
+evt,lam_is_first,lam_decay,
+lam_index,…,lam_n_parents, prot_index,…,prot_n_parents, pimin_index,…,pimin_n_parents,
 prot_<tracker-1>,…,prot_<tracker-17>,
 prot_<calo-1>,…,prot_<calo-7>,
 pimin_<tracker-1>,…,pimin_<tracker-17>,
@@ -424,14 +438,14 @@ Columns (identical for both):
 
 | Column       | Description                                                             |
 |--------------|-------------------------------------------------------------------------|
-| `event`      | Event number (join key to the main ppim CSV).                           |
-| `lam_id`     | MCParticle index of the parent Λ (join key to `lam_id` in main CSV).    |
-| `detector`   | EDM4hep collection name (`B0TrackerHits`, `HcalFarForwardZDCHits`, …).  |
-| `hit_id`     | `SimHit::getObjectID().index`.                                          |
-| `x,y,z`      | Hit position [mm].                                                      |
-| `eDep`       | Energy deposit [GeV] (tracker: `getEDep()`, calo: `getEnergy()`).       |
-| `time`       | Hit time [ns]. For calo hits taken from the first matching contribution.|
-| `pathLength` | Tracker `getPathLength()`. **Always `0` for calorimeter rows.**         |
+| `evt`      | Event number (join key to the main ppim CSV).                           |
+| `lam_index`     | MCParticle index of the parent Λ (join key to `lam_index` in main CSV).    |
+| `hit_collection`   | EDM4hep collection name (`B0TrackerHits`, `HcalFarForwardZDCHits`, …).  |
+| `hit_index`     | `SimHit::getObjectID().index`.                                          |
+| `hit_pos_x`, `hit_pos_y`, `hit_pos_z` | Hit position [mm].                                     |
+| `hit_edep`       | Energy deposit [GeV] (tracker: `getEDep()`, calo: `getEnergy()`).       |
+| `hit_time`       | Hit time [ns]. For calo hits taken from the first matching contribution.|
+| `hit_path_length` | Tracker `getPathLength()`. **Always `0` for calorimeter rows.**         |
 
 Join pattern:
 
@@ -439,7 +453,7 @@ Join pattern:
 import pandas as pd
 main = pd.read_csv("run.acceptance_ppim.csv")
 prot_hits = pd.read_csv("run.acceptance_ppim_prot_hits.csv")
-merged = prot_hits.merge(main, on=["event"], suffixes=("_hit", ""))
+merged = prot_hits.merge(main, on=["evt"], suffixes=("_hit", ""))
 ```
 
 
@@ -456,22 +470,22 @@ Prefixes (each has the same parameters after):
 
 1. `lam` - Λ (Lambda baryon)
 2. `neut` - Neutron from Λ decay
-3. `gam1` - First γ from π⁰ decay
-4. `gam2` - Second γ from π⁰ decay
+3. `gamone` - First γ from π⁰ decay
+4. `gamtwo` - Second γ from π⁰ decay
 
 For each particle prefix, the following columns are saved:
 
-1.  `{0}_id`              - id - particle index in ReconstructedParticles collection
+1.  `{0}_index`              - id - particle index in ReconstructedParticles collection
 2.  `{0}_pdg`             - pdg - particle PDG code
 3.  `{0}_charge`          - charge - electric charge
 4.  `{0}_energy`          - energy - total energy [GeV]
 5.  `{0}_mass`            - mass - invariant mass [GeV/c²]
-6.  `{0}_px`              - px - momentum x-component [GeV/c]
-7.  `{0}_py`              - py - momentum y-component [GeV/c]
-8.  `{0}_pz`              - pz - momentum z-component [GeV/c]
-9.  `{0}_ref_x`           - ref_x - reference point x-coordinate
-10. `{0}_ref_y`           - ref_y - reference point y-coordinate
-11. `{0}_ref_z`           - ref_z - reference point z-coordinate
+6.  `{0}_mom_x`              - px - momentum x-component [GeV/c]
+7.  `{0}_mom_y`              - py - momentum y-component [GeV/c]
+8.  `{0}_mom_z`              - pz - momentum z-component [GeV/c]
+9.  `{0}_ref_pos_x`           - ref_x - reference point x-coordinate
+10. `{0}_ref_pos_y`           - ref_y - reference point y-coordinate
+11. `{0}_ref_pos_z`           - ref_z - reference point z-coordinate
 12. `{0}_pid_goodness`    - pid_goodness - particle ID quality metric
 13. `{0}_type`            - type - reconstruction type flag
 14. `{0}_n_clusters`      - n_clusters - number of associated clusters
@@ -492,18 +506,18 @@ For each particle prefix, the following columns are saved:
 The complete column list is:
 
 ```yaml
-event,
-lam_id,lam_pdg,lam_charge,lam_energy,lam_mass,lam_px,lam_py,lam_pz,lam_ref_x,lam_ref_y,lam_ref_z,lam_pid_goodness,lam_type,lam_n_clusters,lam_n_tracks,lam_n_particles,lam_n_particle_ids,lam_cov_xx,lam_cov_xy,lam_cov_xz,lam_cov_yy,lam_cov_yz,lam_cov_zz,lam_cov_xt,lam_cov_yt,lam_cov_zt,lam_cov_tt,
-neut_id,neut_pdg,neut_charge,neut_energy,neut_mass,neut_px,neut_py,neut_pz,neut_ref_x,neut_ref_y,neut_ref_z,neut_pid_goodness,neut_type,neut_n_clusters,neut_n_tracks,neut_n_particles,neut_n_particle_ids,neut_cov_xx,neut_cov_xy,neut_cov_xz,neut_cov_yy,neut_cov_yz,neut_cov_zz,neut_cov_xt,neut_cov_yt,neut_cov_zt,neut_cov_tt,
-gam1_id,gam1_pdg,gam1_charge,gam1_energy,gam1_mass,gam1_px,gam1_py,gam1_pz,gam1_ref_x,gam1_ref_y,gam1_ref_z,gam1_pid_goodness,gam1_type,gam1_n_clusters,gam1_n_tracks,gam1_n_particles,gam1_n_particle_ids,gam1_cov_xx,gam1_cov_xy,gam1_cov_xz,gam1_cov_yy,gam1_cov_yz,gam1_cov_zz,gam1_cov_xt,gam1_cov_yt,gam1_cov_zt,gam1_cov_tt,
-gam2_id,gam2_pdg,gam2_charge,gam2_energy,gam2_mass,gam2_px,gam2_py,gam2_pz,gam2_ref_x,gam2_ref_y,gam2_ref_z,gam2_pid_goodness,gam2_type,gam2_n_clusters,gam2_n_tracks,gam2_n_particles,gam2_n_particle_ids,gam2_cov_xx,gam2_cov_xy,gam2_cov_xz,gam2_cov_yy,gam2_cov_yz,gam2_cov_zz,gam2_cov_xt,gam2_cov_yt,gam2_cov_zt,gam2_cov_tt
+evt,
+lam_index,lam_pdg,lam_charge,lam_energy,lam_mass,lam_mom_x,lam_mom_y,lam_mom_z,lam_ref_pos_x,lam_ref_pos_y,lam_ref_pos_z,lam_pid_goodness,lam_type,lam_n_clusters,lam_n_tracks,lam_n_particles,lam_n_particle_ids,lam_cov_xx,lam_cov_xy,lam_cov_xz,lam_cov_yy,lam_cov_yz,lam_cov_zz,lam_cov_xt,lam_cov_yt,lam_cov_zt,lam_cov_tt,
+neut_index,neut_pdg,neut_charge,neut_energy,neut_mass,neut_mom_x,neut_mom_y,neut_mom_z,neut_ref_pos_x,neut_ref_pos_y,neut_ref_pos_z,neut_pid_goodness,neut_type,neut_n_clusters,neut_n_tracks,neut_n_particles,neut_n_particle_ids,neut_cov_xx,neut_cov_xy,neut_cov_xz,neut_cov_yy,neut_cov_yz,neut_cov_zz,neut_cov_xt,neut_cov_yt,neut_cov_zt,neut_cov_tt,
+gamone_index,gamone_pdg,gamone_charge,gamone_energy,gamone_mass,gamone_mom_x,gamone_mom_y,gamone_mom_z,gamone_ref_pos_x,gamone_ref_pos_y,gamone_ref_pos_z,gamone_pid_goodness,gamone_type,gamone_n_clusters,gamone_n_tracks,gamone_n_particles,gamone_n_particle_ids,gamone_cov_xx,gamone_cov_xy,gamone_cov_xz,gamone_cov_yy,gamone_cov_yz,gamone_cov_zz,gamone_cov_xt,gamone_cov_yt,gamone_cov_zt,gamone_cov_tt,
+gamtwo_index,gamtwo_pdg,gamtwo_charge,gamtwo_energy,gamtwo_mass,gamtwo_mom_x,gamtwo_mom_y,gamtwo_mom_z,gamtwo_ref_pos_x,gamtwo_ref_pos_y,gamtwo_ref_pos_z,gamtwo_pid_goodness,gamtwo_type,gamtwo_n_clusters,gamtwo_n_tracks,gamtwo_n_particles,gamtwo_n_particle_ids,gamtwo_cov_xx,gamtwo_cov_xy,gamtwo_cov_xz,gamtwo_cov_yy,gamtwo_cov_yz,gamtwo_cov_zz,gamtwo_cov_xt,gamtwo_cov_yt,gamtwo_cov_zt,gamtwo_cov_tt
 ```
 
 Notes:
 
 - ZDC reconstructed lambdas look only Lambda decays (Λ → n + π⁰ → n + γ + γ channel)
 - If a particle is not reconstructed or missing, its columns will contain null values
-- The `n_particles` field for the Lambda indicates the number of reconstructed daughter particles
+- The `rec_n_particles` field for the Lambda indicates the number of reconstructed daughter particles
 
 ### reco_particles
 
@@ -523,45 +537,45 @@ the number of underlying calorimeter and tracker hits.
 
 Columns:
 
-1.  `event`                 — event number (primary key). Multiple rows per event.
-2.  `id`                    — particle index in the collection
-3.  `pdg`                   — particle PDG code
-4.  `charge`                — electric charge
-5.  `energy`                — total energy [GeV]
-6.  `mass`                  — mass [GeV/c²]
-7.  `px`                    — momentum x-component [GeV/c]
-8.  `py`                    — momentum y-component [GeV/c]
-9.  `pz`                    — momentum z-component [GeV/c]
-10. `ref_x`                 — reference point x-coordinate [mm]
-11. `ref_y`                 — reference point y-coordinate [mm]
-12. `ref_z`                 — reference point z-coordinate [mm]
-13. `pid_goodness`          — particle ID quality metric
-14. `type`                  — reconstruction type flag
-15. `n_clusters`            — number of associated clusters
-16. `n_tracks`              — number of associated tracks
-17. `n_particles`           — number of daughter (sub-)particles
-18. `n_particle_ids`        — number of particle ID objects
-19. `n_cluster_hits`        — total calorimeter hits across all associated clusters (Σ `Cluster::getHits()`)
-20. `n_track_measurements`  — total `Measurement2D` objects across all associated tracks
-21. `n_tracker_hits`        — total tracker hits behind those measurements (Σ `Measurement2D::getHits()`)
+1.  `evt`                 — event number (primary key). Multiple rows per event.
+2.  `rec_index`                    — particle index in the collection
+3.  `rec_pdg`                   — particle PDG code
+4.  `rec_charge`                — electric charge
+5.  `rec_energy`                — total energy [GeV]
+6.  `rec_mass`                  — mass [GeV/c²]
+7.  `rec_mom_x`                    — momentum x-component [GeV/c]
+8.  `rec_mom_y`                    — momentum y-component [GeV/c]
+9.  `rec_mom_z`                    — momentum z-component [GeV/c]
+10. `rec_ref_pos_x`                 — reference point x-coordinate [mm]
+11. `rec_ref_pos_y`                 — reference point y-coordinate [mm]
+12. `rec_ref_pos_z`                 — reference point z-coordinate [mm]
+13. `rec_pid_goodness`          — particle ID quality metric
+14. `rec_type`                  — reconstruction type flag
+15. `rec_n_clusters`            — number of associated clusters
+16. `rec_n_tracks`              — number of associated tracks
+17. `rec_n_particles`           — number of daughter (sub-)particles
+18. `rec_n_particle_ids`        — number of particle ID objects
+19. `rec_n_cluster_hits`        — total calorimeter hits across all associated clusters (Σ `Cluster::getHits()`)
+20. `rec_n_track_measurements`  — total `Measurement2D` objects across all associated tracks
+21. `rec_n_tracker_hits`        — total tracker hits behind those measurements (Σ `Measurement2D::getHits()`)
 
 The complete column list is:
 
 ```
-event,id,pdg,charge,energy,mass,px,py,pz,ref_x,ref_y,ref_z,pid_goodness,type,
+evt,id,pdg,charge,energy,mass,px,py,pz,ref_x,ref_y,ref_z,pid_goodness,type,
 n_clusters,n_tracks,n_particles,n_particle_ids,
 n_cluster_hits,n_track_measurements,n_tracker_hits
 ```
 
 Notes:
 
-- The last three columns (`n_cluster_hits`, `n_track_measurements`, `n_tracker_hits`) follow the
+- The last three columns (`rec_n_cluster_hits`, `rec_n_track_measurements`, `rec_n_tracker_hits`) follow the
   relation graph `ReconstructedParticle → Cluster → CalorimeterHit` and
   `ReconstructedParticle → Track → Measurement2D → TrackerHit` and, for now, report only the
   **counts** of those connected objects rather than their contents.
 - A neutral (calorimeter-only) particle typically has `n_tracks == 0` and non-zero
-  `n_cluster_hits`; a charged track particle typically has `n_clusters == 0` and non-zero
-  `n_tracker_hits`.
+  `rec_n_cluster_hits`; a charged track particle typically has `n_clusters == 0` and non-zero
+  `rec_n_tracker_hits`.
 
 ### ppim_combinatorics
 
@@ -589,10 +603,8 @@ whether any calorimeter energy was deposited.
 
 **Truth matching:**
 The script locates the primary Λ in each event and stores its true daughter particle IDs in
-`true_prot_id` / `true_pi_id` (both are `-1` when no primary Λ decay is found). The
+`true_prot_index` / `true_pimin_index` (both are `-1` when no primary Λ decay is found). The
 `is_true_lam` flag is `1` when the row's candidate pair exactly matches those true daughters.
-
-> **Note:** the event-ID column is `evt` (not `event` as in other tables).
 
 #### Columns
 
@@ -600,48 +612,48 @@ Event / truth metadata:
 
 1. `evt`           — event number
 2. `is_true_lam`   — 1 if this pair is the true p + π⁻ from the primary Λ, else 0
-3. `true_prot_id`  — MCParticle index of the true Lambda daughter proton (−1 if none)
-4. `true_pi_id`    — MCParticle index of the true Lambda daughter π⁻ (−1 if none)
+3. `true_prot_index`  — MCParticle index of the true Lambda daughter proton (−1 if none)
+4. `true_pimin_index`    — MCParticle index of the true Lambda daughter π⁻ (−1 if none)
 
-Pion candidate — MCParticle info (same 16-field schema as other tables, prefix `pi`):
+Pion candidate — MCParticle info (same 16-field schema as other tables, prefix `pimin`):
 
-5–20. `pi_id, pi_pdg, pi_gen, pi_sim, pi_px, pi_py, pi_pz, pi_vx, pi_vy, pi_vz, pi_epx, pi_epy, pi_epz, pi_time, pi_nd, pi_np`
+5–20. `pimin_index, pimin_pdg, pimin_gen_status, pimin_sim_status, pimin_mom_x, pimin_mom_y, pimin_mom_z, pimin_vtx_pos_x, pimin_vtx_pos_y, pimin_vtx_pos_z, pimin_end_pos_x, pimin_end_pos_y, pimin_end_pos_z, pimin_vtx_time, pimin_n_daughters, pi_np`
 
 Pion candidate — B0 tracker hit info:
 
-21. `pi_nhits_b0`             — number of B0TrackerHits for this candidate
-22. `pi_first_b0_x`           — x of first registered B0TrackerHit [mm]
-23. `pi_first_b0_y`           — y of first registered B0TrackerHit [mm]
-24. `pi_first_b0_z`           — z of first registered B0TrackerHit [mm]
+21. `pimin_n_hits_b0`             — number of B0TrackerHits for this candidate
+22. `pimin_first_b0_pos_x`           — x of first registered B0TrackerHit [mm]
+23. `pimin_first_b0_pos_y`           — y of first registered B0TrackerHit [mm]
+24. `pimin_first_b0_pos_z`           — z of first registered B0TrackerHit [mm]
 
 Pion candidate — B0 ECal contribution:
 
-25. `pi_ecal_contrib`         — 1 if candidate left ≥1 hit contribution in B0ECalHits, else 0
-26. `pi_first_ecal_x`         — x of first B0ECal cell with contribution [mm] (0 if none)
-27. `pi_first_ecal_y`         — y of first B0ECal cell with contribution [mm] (0 if none)
-28. `pi_first_ecal_z`         — z of first B0ECal cell with contribution [mm] (0 if none)
+25. `pimin_ecal_contrib`         — 1 if candidate left ≥1 hit contribution in B0ECalHits, else 0
+26. `pimin_first_ecal_pos_x`         — x of first B0ECal cell with contribution [mm] (0 if none)
+27. `pimin_first_ecal_pos_y`         — y of first B0ECal cell with contribution [mm] (0 if none)
+28. `pimin_first_ecal_pos_z`         — z of first B0ECal cell with contribution [mm] (0 if none)
 
 Proton candidate — MCParticle info (prefix `prot`):
 
-29–44. `prot_id, prot_pdg, prot_gen, prot_sim, prot_px, prot_py, prot_pz, prot_vx, prot_vy, prot_vz, prot_epx, prot_epy, prot_epz, prot_time, prot_nd, prot_np`
+29–44. `prot_index, prot_pdg, prot_gen_status, prot_sim_status, prot_mom_x, prot_mom_y, prot_mom_z, prot_vtx_pos_x, prot_vtx_pos_y, prot_vtx_pos_z, prot_end_pos_x, prot_end_pos_y, prot_end_pos_z, prot_vtx_time, prot_n_daughters, prot_np`
 
 Proton candidate — Roman Pot hit info:
 
-45. `prot_nhits_rp`           — number of ForwardRomanPotHits for this candidate
-46. `prot_first_rp_x`         — x of first registered ForwardRomanPotHit [mm]
-47. `prot_first_rp_y`         — y of first registered ForwardRomanPotHit [mm]
-48. `prot_first_rp_z`         — z of first registered ForwardRomanPotHit [mm]
+45. `prot_n_hits_rp`           — number of ForwardRomanPotHits for this candidate
+46. `prot_first_rp_pos_x`         — x of first registered ForwardRomanPotHit [mm]
+47. `prot_first_rp_pos_y`         — y of first registered ForwardRomanPotHit [mm]
+48. `prot_first_rp_pos_z`         — z of first registered ForwardRomanPotHit [mm]
 
 Complete column list:
 
 ```
 evt,
-is_true_lam,true_prot_id,true_pi_id,
-pi_id,pi_pdg,pi_gen,pi_sim,pi_px,pi_py,pi_pz,pi_vx,pi_vy,pi_vz,pi_epx,pi_epy,pi_epz,pi_time,pi_nd,pi_np,
-pi_nhits_b0,pi_first_b0_x,pi_first_b0_y,pi_first_b0_z,
-pi_ecal_contrib,pi_first_ecal_x,pi_first_ecal_y,pi_first_ecal_z,
-prot_id,prot_pdg,prot_gen,prot_sim,prot_px,prot_py,prot_pz,prot_vx,prot_vy,prot_vz,prot_epx,prot_epy,prot_epz,prot_time,prot_nd,prot_np,
-prot_nhits_rp,prot_first_rp_x,prot_first_rp_y,prot_first_rp_z
+is_true_lam,true_prot_index,true_pimin_index,
+pimin_index,pimin_pdg,pimin_gen_status,pimin_sim_status,pimin_mom_x,pimin_mom_y,pimin_mom_z,pimin_vtx_pos_x,pimin_vtx_pos_y,pimin_vtx_pos_z,pimin_end_pos_x,pimin_end_pos_y,pimin_end_pos_z,pimin_vtx_time,pimin_n_daughters,pimin_n_parents,
+pimin_n_hits_b0,pimin_first_b0_pos_x,pimin_first_b0_pos_y,pimin_first_b0_pos_z,
+pimin_ecal_contrib,pimin_first_ecal_pos_x,pimin_first_ecal_pos_y,pimin_first_ecal_pos_z,
+prot_index,prot_pdg,prot_gen_status,prot_sim_status,prot_mom_x,prot_mom_y,prot_mom_z,prot_vtx_pos_x,prot_vtx_pos_y,prot_vtx_pos_z,prot_end_pos_x,prot_end_pos_y,prot_end_pos_z,prot_vtx_time,prot_n_daughters,prot_n_parents,
+prot_n_hits_rp,prot_first_rp_pos_x,prot_first_rp_pos_y,prot_first_rp_pos_z
 ```
 
 Notes:
@@ -649,10 +661,10 @@ Notes:
 - Data rows are only written when at least one proton **and** one pion candidate exist. When an
   event has zero candidates it contributes no rows; a file where **no** event has candidates is a
   valid header-only CSV (see note above).
-- Columns `true_prot_id` / `true_pi_id` can be joined against `pi_id` / `prot_id` to identify
+- Columns `true_prot_index` / `true_pimin_index` can be joined against `pimin_index` / `prot_index` to identify
   **reversed assignments** — cases where the true proton reached B0 and the true pion reached the
   Roman Pots.
-- When combining multiple files, offset `evt` the same way as `event` in other tables
+- When combining multiple files, offset `evt` the same way as `evt` in other tables
   (see [Combine Multiple Files](#combine-multiple-files) below).
 
 
@@ -662,9 +674,9 @@ When we have multiple CSV files from different runs or datasets,
 each file starts its event numbering from 0:
 
 ```
-File 1: event = [0, 1, 2, 3, 4, ...]
-File 2: event = [0, 1, 2, 3, 4, ...]  ← ID Collision!
-File 3: event = [0, 1, 2, 3, 4, ...]  ← ID Collision!
+File 1: evt = [0, 1, 2, 3, 4, ...]
+File 2: evt = [0, 1, 2, 3, 4, ...]  ← ID Collision!
+File 3: evt = [0, 1, 2, 3, 4, ...]  ← ID Collision!
 ```
 
 **Problem**: Event 0 from File 1 is completely different from Event 0 from File 2, 
@@ -683,8 +695,8 @@ def concat_csvs_with_unique_events(files):
     
     for file in files:
         df = pd.read_csv(file)
-        df['event'] = df['event'] + offset  # Make IDs globally unique
-        offset = df['event'].max() + 1    # Set offset for next file
+        df['evt'] = df['evt'] + offset  # Make IDs globally unique
+        offset = df['evt'].max() + 1    # Set offset for next file
         dfs.append(df)
     
     return pd.concat(dfs, ignore_index=True)
@@ -696,7 +708,7 @@ dis_df = concat_csvs_with_unique_events(sorted(glob.glob("dis_parameters*.csv"))
 
 **Result**: Now we have globally unique event IDs:
 ```
-File 1: event = [0, 1, 2, 3, 4]
-File 2: event = [5, 6, 7, 8, 9]     ← No collision!  
-File 3: event = [10, 11, 12, 13, 14] ← No collision!
+File 1: evt = [0, 1, 2, 3, 4]
+File 2: evt = [5, 6, 7, 8, 9]     ← No collision!  
+File 3: evt = [10, 11, 12, 13, 14] ← No collision!
 ```

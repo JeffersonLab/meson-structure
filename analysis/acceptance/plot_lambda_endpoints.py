@@ -523,26 +523,26 @@ def main():
 
     df = concat_csvs_with_unique_events(files)
 
-    required = {"lam_is_first", "lam_nd", "lam_decay",
-                "lam_epx", "lam_epy", "lam_epz",
-                "lam_px", "lam_py", "lam_pz"}
+    required = {"lam_is_first", "lam_n_daughters", "lam_decay",
+                "lam_end_pos_x", "lam_end_pos_y", "lam_end_pos_z",
+                "lam_mom_x", "lam_mom_y", "lam_mom_z"}
     missing = required - set(df.columns)
     if missing:
         print(f"error: input CSV is missing columns {missing}", file=sys.stderr)
         sys.exit(1)
 
     df = df[df["lam_is_first"] == 1].copy()
-    df = df.dropna(subset=["lam_nd", "lam_decay",
-                           "lam_epx", "lam_epy", "lam_epz",
-                           "lam_px", "lam_py", "lam_pz"])
+    df = df.dropna(subset=["lam_n_daughters", "lam_decay",
+                           "lam_end_pos_x", "lam_end_pos_y", "lam_end_pos_z",
+                           "lam_mom_x", "lam_mom_y", "lam_mom_z"])
     df["lam_decay"] = df["lam_decay"].astype(int)
-    df["lam_nd"] = df["lam_nd"].astype(int)
+    df["lam_n_daughters"] = df["lam_n_daughters"].astype(int)
     print(f"Primary Λ rows after filtering: {len(df)}")
 
-    nd = df["lam_nd"]
-    z = df["lam_epz"].to_numpy()
-    x = df["lam_epx"].to_numpy()
-    y = df["lam_epy"].to_numpy()
+    nd = df["lam_n_daughters"]
+    z = df["lam_end_pos_z"].to_numpy()
+    x = df["lam_end_pos_x"].to_numpy()
+    y = df["lam_end_pos_y"].to_numpy()
 
     # Map nd values to category codes 0..3 (for scatter coloring)
     nd_codes = np.select(
@@ -633,9 +633,9 @@ def main():
                      log_y=True, title_suffix="  (log y)")
 
     # -------- V. Polar angle θ with Z axis ----------------------------
-    px = df["lam_px"].to_numpy()
-    py = df["lam_py"].to_numpy()
-    pz = df["lam_pz"].to_numpy()
+    px = df["lam_mom_x"].to_numpy()
+    py = df["lam_mom_y"].to_numpy()
+    pz = df["lam_mom_z"].to_numpy()
     theta_mrad = 1000.0 * np.arctan2(np.sqrt(px * px + py * py), pz)
 
     theta_by_cat = [theta_mrad[pred(nd).to_numpy()] for _, _, _, pred in CATEGORIES]

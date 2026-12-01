@@ -84,8 +84,8 @@ def concat_csvs_with_unique_events(files):
         else:
             df = pd.read_csv(file)
 
-        df['event'] = df['event'] + offset
-        offset = df['event'].max() + 1
+        df['evt'] = df['evt'] + offset
+        offset = df['evt'].max() + 1
         dfs.append(df)
 
     return pd.concat(dfs, ignore_index=True)
@@ -99,32 +99,32 @@ def add_derived_columns(df):
     """Compute total momentum, transverse momentum, and spatial coordinates."""
 
     # Lambda kinematics
-    df['lam_p']  = np.sqrt(df['lam_px']**2 + df['lam_py']**2 + df['lam_pz']**2)
-    df['lam_pt'] = np.sqrt(df['lam_px']**2 + df['lam_py']**2)
+    df['lam_p']  = np.sqrt(df['lam_mom_x']**2 + df['lam_mom_y']**2 + df['lam_mom_z']**2)
+    df['lam_pt'] = np.sqrt(df['lam_mom_x']**2 + df['lam_mom_y']**2)
     df['lam_eta'] = np.where(
         df['lam_pt'] > 0,
-        np.arctanh(df['lam_pz'] / df['lam_p']),
+        np.arctanh(df['lam_mom_z'] / df['lam_p']),
         np.nan
     )
 
     # Lambda decay spatial properties
     # epx, epy, epz are the end points of the Lambda track (decay point)
-    df['lam_decay_r'] = np.sqrt(df['lam_epx']**2 + df['lam_epy']**2)
-    df['lam_decay_z'] = df['lam_epz']
+    df['lam_decay_r'] = np.sqrt(df['lam_end_pos_x']**2 + df['lam_end_pos_y']**2)
+    df['lam_decay_z'] = df['lam_end_pos_z']
     
     # Flags for decays
     # lam_nd is number of daughters. If > 0, it decayed inside the simulated world.
-    df['has_decay'] = df['lam_nd'] > 0
-    df['is_ppi_decay'] = df['prot_id'].notna() & df['pimin_id'].notna()
-    df['is_npi0_decay'] = df['neut_id'].notna() & df['pizero_id'].notna()
+    df['has_decay'] = df['lam_n_daughters'] > 0
+    df['is_ppi_decay'] = df['prot_index'].notna() & df['pimin_index'].notna()
+    df['is_npi0_decay'] = df['neut_index'].notna() & df['pizero_index'].notna()
 
     # Proton kinematics (if it exists)
-    df['prot_p']  = np.sqrt(df['prot_px']**2 + df['prot_py']**2 + df['prot_pz']**2)
-    df['prot_pt'] = np.sqrt(df['prot_px']**2 + df['prot_py']**2)
+    df['prot_p']  = np.sqrt(df['prot_mom_x']**2 + df['prot_mom_y']**2 + df['prot_mom_z']**2)
+    df['prot_pt'] = np.sqrt(df['prot_mom_x']**2 + df['prot_mom_y']**2)
 
     # Pion- kinematics (if it exists)
-    df['pimin_p']  = np.sqrt(df['pimin_px']**2 + df['pimin_py']**2 + df['pimin_pz']**2)
-    df['pimin_pt'] = np.sqrt(df['pimin_px']**2 + df['pimin_py']**2)
+    df['pimin_p']  = np.sqrt(df['pimin_mom_x']**2 + df['pimin_mom_y']**2 + df['pimin_mom_z']**2)
+    df['pimin_pt'] = np.sqrt(df['pimin_mom_x']**2 + df['pimin_mom_y']**2)
 
     return df
 
@@ -138,11 +138,11 @@ def fill_histograms(hists, df):
     print("\nFilling histograms...")
 
     # 1. Lambda Kinematics (All primary lambdas)
-    valid_lam_p = df.dropna(subset=['lam_p', 'lam_pt', 'lam_pz', 'lam_eta'])
+    valid_lam_p = df.dropna(subset=['lam_p', 'lam_pt', 'lam_mom_z', 'lam_eta'])
     if not valid_lam_p.empty:
         hists['hist_lam_p'].fill(valid_lam_p['lam_p'].values)
         hists['hist_lam_pt'].fill(valid_lam_p['lam_pt'].values)
-        hists['hist_lam_pz'].fill(valid_lam_p['lam_pz'].values)
+        hists['hist_lam_pz'].fill(valid_lam_p['lam_mom_z'].values)
         hists['hist_lam_eta'].fill(valid_lam_p['lam_eta'].values)
         print(f"  Filled Lambda kinematics: {len(valid_lam_p)} entries")
 

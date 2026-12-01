@@ -54,8 +54,8 @@ def plot_vtx(path_acceptance: Path, outdir: Path):
     """Create and save 4 hist2d plots for correlated events (pi- in B0 AND proton in RP)."""
     # columns we need (only these will be read)
     cols = [
-        "pimin_px", "pimin_py", "pimin_pz", "pimin_vz",
-        "prot_px",  "prot_py",  "prot_pz",  "prot_vz",
+        "pimin_mom_x", "pimin_mom_y", "pimin_mom_z", "pimin_vtx_pos_z",
+        "prot_mom_x",  "prot_mom_y",  "prot_mom_z",  "prot_vtx_pos_z",
         "pimin_B0TrackerHits", "prot_ForwardRomanPotHits"
     ]
 
@@ -76,20 +76,20 @@ def plot_vtx(path_acceptance: Path, outdir: Path):
         return [], []
     
     # proton kinematics
-    prot_px = df_corr["prot_px"].to_numpy()
-    prot_py = df_corr["prot_py"].to_numpy()
-    prot_pz = df_corr["prot_pz"].to_numpy()
-    prot_zvtx = df_corr["prot_vz"].to_numpy()/1000 # convert to m
+    prot_px = df_corr["prot_mom_x"].to_numpy()
+    prot_py = df_corr["prot_mom_y"].to_numpy()
+    prot_pz = df_corr["prot_mom_z"].to_numpy()
+    prot_zvtx = df_corr["prot_vtx_pos_z"].to_numpy()/1000 # convert to m
 
     prot_p = np.sqrt(prot_px**2 + prot_py**2 + prot_pz**2)
     with np.errstate(invalid="ignore", divide="ignore"):
         prot_theta = np.arccos(np.clip(prot_pz / prot_p, -1.0, 1.0)) * 1000 # convert to mrad
 
     # pimin kinematics
-    pimin_px = df_corr["pimin_px"].to_numpy()
-    pimin_py = df_corr["pimin_py"].to_numpy()
-    pimin_pz = df_corr["pimin_pz"].to_numpy()
-    pimin_zvtx = df_corr["pimin_vz"].to_numpy()/1000 # convert to m
+    pimin_px = df_corr["pimin_mom_x"].to_numpy()
+    pimin_py = df_corr["pimin_mom_y"].to_numpy()
+    pimin_pz = df_corr["pimin_mom_z"].to_numpy()
+    pimin_zvtx = df_corr["pimin_vtx_pos_z"].to_numpy()/1000 # convert to m
 
     pimin_p = np.sqrt(pimin_px**2 + pimin_py**2 + pimin_pz**2)
     with np.errstate(invalid="ignore", divide="ignore"):

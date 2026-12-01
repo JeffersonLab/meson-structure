@@ -256,13 +256,13 @@ def main():
         ('mc_lam_tb_t', 'ff_lam_tb_t'),
         ('mc_lam_exp_t', 'ff_lam_exp_t'),
         # Electron momentum
-        ('elec_px', 'mc_elec_px'),
-        ('elec_py', 'mc_elec_py'),
-        ('elec_pz', 'mc_elec_pz'),
+        ('elec_mom_x', 'mc_elec_mom_x'),
+        ('elec_mom_y', 'mc_elec_mom_y'),
+        ('elec_mom_z', 'mc_elec_mom_z'),
         # Lambda momentum
-        ('mc_lam_px', 'ff_lam_px'),
-        ('mc_lam_py', 'ff_lam_py'),
-        ('mc_lam_pz', 'ff_lam_pz'),
+        ('mc_lam_mom_x', 'ff_lam_mom_x'),
+        ('mc_lam_mom_y', 'ff_lam_mom_y'),
+        ('mc_lam_mom_z', 'ff_lam_mom_z'),
     ]
     
     for col1, col2 in correlations:

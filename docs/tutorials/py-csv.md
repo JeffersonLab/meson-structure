@@ -83,13 +83,13 @@ erDiagram
     
     LAMBDA_PARTICLES {
         int evt FK "Event ID (Foreign Key)"
-        int lam_id "Lambda particle ID"
+        int lam_index "Lambda particle ID"
         int lam_pdg "Particle type (3122 for Λ⁰)"
-        float lam_px "Momentum X"
-        float lam_py "Momentum Y" 
-        float lam_pz "Momentum Z"
-        int prot_id "Proton from decay"
-        int pimin_id "Pi-minus from decay"
+        float lam_mom_x "Momentum X"
+        float lam_mom_y "Momentum Y" 
+        float lam_mom_z "Momentum Z"
+        int prot_index "Proton from decay"
+        int pimin_index "Pi-minus from decay"
         string file_name "Source file"
     }
     

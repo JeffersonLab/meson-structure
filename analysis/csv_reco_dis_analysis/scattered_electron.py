@@ -98,8 +98,8 @@ def concat_csvs_with_unique_events(files):
         else:
             df = pd.read_csv(file)
 
-        df['event'] = df['event'] + offset
-        offset = df['event'].max() + 1
+        df['evt'] = df['evt'] + offset
+        offset = df['evt'].max() + 1
         dfs.append(df)
 
     return pd.concat(dfs, ignore_index=True)
@@ -113,30 +113,30 @@ def add_derived_columns(df):
     """Compute total momentum, transverse momentum, and pseudorapidity."""
 
     # MC electron
-    df['mc_p']  = np.sqrt(df['mc_elec_px']**2 + df['mc_elec_py']**2 + df['mc_elec_pz']**2)
-    df['mc_pt'] = np.sqrt(df['mc_elec_px']**2 + df['mc_elec_py']**2)
+    df['mc_p']  = np.sqrt(df['mc_elec_mom_x']**2 + df['mc_elec_mom_y']**2 + df['mc_elec_mom_z']**2)
+    df['mc_pt'] = np.sqrt(df['mc_elec_mom_x']**2 + df['mc_elec_mom_y']**2)
     df['mc_eta'] = np.where(
         df['mc_pt'] > 0,
-        np.arctanh(df['mc_elec_pz'] / df['mc_p']),
+        np.arctanh(df['mc_elec_mom_z'] / df['mc_p']),
         np.nan
     )
 
     # Reconstructed electron
-    df['reco_p']  = np.sqrt(df['elec_px']**2 + df['elec_py']**2 + df['elec_pz']**2)
-    df['reco_pt'] = np.sqrt(df['elec_px']**2 + df['elec_py']**2)
+    df['reco_p']  = np.sqrt(df['elec_mom_x']**2 + df['elec_mom_y']**2 + df['elec_mom_z']**2)
+    df['reco_pt'] = np.sqrt(df['elec_mom_x']**2 + df['elec_mom_y']**2)
     df['reco_eta'] = np.where(
         df['reco_pt'] > 0,
-        np.arctanh(df['elec_pz'] / df['reco_p']),
+        np.arctanh(df['elec_mom_z'] / df['reco_p']),
         np.nan
     )
 
     # Residuals
-    df['dpx'] = df['elec_px'] - df['mc_elec_px']
-    df['dpy'] = df['elec_py'] - df['mc_elec_py']
-    df['dpz'] = df['elec_pz'] - df['mc_elec_pz']
+    df['dpx'] = df['elec_mom_x'] - df['mc_elec_mom_x']
+    df['dpy'] = df['elec_mom_y'] - df['mc_elec_mom_y']
+    df['dpz'] = df['elec_mom_z'] - df['mc_elec_mom_z']
 
     # Good-electron flag: reconstructed AND residuals within cuts
-    df['has_reco'] = df['elec_px'].notna()
+    df['has_reco'] = df['elec_mom_x'].notna()
     df['good_elec'] = (
         df['has_reco']
         & (df['dpx'].abs() < GOOD_ELEC_DPX_MAX)
@@ -160,10 +160,10 @@ def fill_histograms(hists, df):
         # residuals
         'dpx': 'dpx',   'dpy': 'dpy',   'dpz': 'dpz',
         # MC
-        'mc_px': 'mc_elec_px', 'mc_py': 'mc_elec_py', 'mc_pz': 'mc_elec_pz',
+        'mc_px': 'mc_elec_mom_x', 'mc_py': 'mc_elec_mom_y', 'mc_pz': 'mc_elec_mom_z',
         'mc_p': 'mc_p',       'mc_pt': 'mc_pt',
         # reco
-        'reco_px': 'elec_px', 'reco_py': 'elec_py', 'reco_pz': 'elec_pz',
+        'reco_px': 'elec_mom_x', 'reco_py': 'elec_mom_y', 'reco_pz': 'elec_mom_z',
         'reco_p': 'reco_p',   'reco_pt': 'reco_pt',
         # eta
         'mc_eta': 'mc_eta',   'reco_eta': 'reco_eta',

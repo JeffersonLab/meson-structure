@@ -131,14 +131,14 @@ def main() -> None:
     #    is the TRUE pion.
     #    Detected using true_prot_id and true_pi_id written alongside each row.
     # -----------------------------------------------------------------------
-    known_mask = (df["true_prot_id"] >= 0) & (df["true_pi_id"] >= 0)
+    known_mask = (df["true_prot_index"] >= 0) & (df["true_pimin_index"] >= 0)
     df_known   = df[known_mask]
     n_known    = len(df_known)
     n_unknown  = n_rows - n_known
 
     reversed_mask = (
-        (df_known["pi_id"]   == df_known["true_prot_id"]) &
-        (df_known["prot_id"] == df_known["true_pi_id"])
+        (df_known["pimin_index"]   == df_known["true_prot_index"]) &
+        (df_known["prot_index"] == df_known["true_pimin_index"])
     )
     n_reversed = int(reversed_mask.sum())
     n_correct  = n_known - n_reversed   # combos from events with a true lambda, not reversed

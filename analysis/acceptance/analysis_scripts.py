@@ -61,25 +61,25 @@ def filter_decay_modes(df):
     # Undecayed lambdas (no proton or neutron)
     df_not_decayed = df[
         (df['lam_is_first'] == 1) &
-        (df['prot_id'].isna() & df['neut_id'].isna())
+        (df['prot_index'].isna() & df['neut_index'].isna())
     ]
     
     # Proton + pi- decays
     df_ppim = df_primary[
-        df_primary['prot_id'].notna() &
-        df_primary['pimin_id'].notna() &
-        df_primary['neut_id'].isna() &
-        df_primary['pizero_id'].isna()
+        df_primary['prot_index'].notna() &
+        df_primary['pimin_index'].notna() &
+        df_primary['neut_index'].isna() &
+        df_primary['pizero_index'].isna()
     ].copy()
     
     # Neutron + pi0 -> gamma gamma decays
     df_npzero = df_primary[
-        df_primary['prot_id'].isna() &
-        df_primary['pimin_id'].isna() &
-        df_primary['neut_id'].notna() &
-        df_primary['pizero_id'].notna() &
-        df_primary['gamtwo_id'].notna() &
-        df_primary['gamone_id'].notna()
+        df_primary['prot_index'].isna() &
+        df_primary['pimin_index'].isna() &
+        df_primary['neut_index'].notna() &
+        df_primary['pizero_index'].notna() &
+        df_primary['gamtwo_index'].notna() &
+        df_primary['gamone_index'].notna()
     ].copy()
     
     return df_primary, df_secondary, df_not_decayed, df_ppim, df_npzero
@@ -119,10 +119,10 @@ def print_decay_statistics(df, title="NO TITLE"):
         STATS_COLLECTOR[title] = {"error": "No data available"}
         return
 
-    proton_only =  df['prot_id'].notna() & df['neut_id'].isna()
-    neutron_only = df['prot_id'].isna()  & df['neut_id'].notna()
-    not_decayed =  df['prot_id'].isna()  & df['neut_id'].isna()
-    what =         df['prot_id'].notna() & df['neut_id'].notna()
+    proton_only =  df['prot_index'].notna() & df['neut_index'].isna()
+    neutron_only = df['prot_index'].isna()  & df['neut_index'].notna()
+    not_decayed =  df['prot_index'].isna()  & df['neut_index'].isna()
+    what =         df['prot_index'].notna() & df['neut_index'].notna()
 
     p_proton = (proton_only.sum() / total) * 100
     p_neutron = (neutron_only.sum() / total) * 100
@@ -156,8 +156,8 @@ def analyze_primary_vs_secondary_lambdas(df):
         df: Input dataframe
     """
     secondary_events = calculate_percentage(df, df['lam_is_first'] == 0)
-    total_events = df['event'].nunique()
-    events_with_secondary = df[df['lam_is_first'] == 0]['event'].nunique()
+    total_events = df['evt'].nunique()
+    events_with_secondary = df[df['lam_is_first'] == 0]['evt'].nunique()
     total_secondary_lambdas = (df['lam_is_first'] == 0).sum()
     
     stats = {
@@ -284,7 +284,7 @@ def plot_primary_lambda_decay_z_distribution(df_primary, filename=None):
         filename: Optional filename to save plot
     """
     plt.figure(figsize=(12, 6))
-    plt.hist(df_primary['lam_epz'], bins=80, alpha=0.7, edgecolor='black')
+    plt.hist(df_primary['lam_end_pos_z'], bins=80, alpha=0.7, edgecolor='black')
     plt.xlabel('Z decay vertex coordinate of Λ⁰ (mm)')
     plt.ylabel('Number of events')
     plt.title('Distribution of Z decay vertex coordinate for primary Λ⁰')
@@ -317,22 +317,22 @@ def plot_decay_trajectories(p_pi_minus_decays, filename=None):
     sample_df = p_pi_minus_decays.iloc[50:200].head(3)
     
     # Lambda trajectory
-    lam_start_z = sample_df['lam_vz'].values
-    lam_start_x = sample_df['lam_vx'].values
-    lam_end_z = sample_df['lam_epz'].values
-    lam_end_x = sample_df['lam_epx'].values
+    lam_start_z = sample_df['lam_vtx_pos_z'].values
+    lam_start_x = sample_df['lam_vtx_pos_x'].values
+    lam_end_z = sample_df['lam_end_pos_z'].values
+    lam_end_x = sample_df['lam_end_pos_x'].values
     
     # Proton trajectory
-    prot_start_z = sample_df['lam_epz'].values
-    prot_start_x = sample_df['lam_epx'].values
-    prot_end_z = sample_df['prot_epz'].values
-    prot_end_x = sample_df['prot_epx'].values
+    prot_start_z = sample_df['lam_end_pos_z'].values
+    prot_start_x = sample_df['lam_end_pos_x'].values
+    prot_end_z = sample_df['prot_end_pos_z'].values
+    prot_end_x = sample_df['prot_end_pos_x'].values
     
     # Pi- trajectory
-    pimin_start_z = sample_df['lam_epz'].values
-    pimin_start_x = sample_df['lam_epx'].values
-    pimin_end_z = sample_df['pimin_epz'].values
-    pimin_end_x = sample_df['pimin_epx'].values
+    pimin_start_z = sample_df['lam_end_pos_z'].values
+    pimin_start_x = sample_df['lam_end_pos_x'].values
+    pimin_end_z = sample_df['pimin_end_pos_z'].values
+    pimin_end_x = sample_df['pimin_end_pos_x'].values
     
     # Create line segments
     lam_segments = np.array([
@@ -407,22 +407,22 @@ def plot_neutron_pizero_decay_trajectories(n_pi_zero_decays, filename=None):
     sample_df = n_pi_zero_decays.iloc[34:200].head(1)
     
     # Lambda trajectory
-    lam_start_z = sample_df['lam_vz'].values
-    lam_start_x = sample_df['lam_vx'].values
-    lam_end_z = sample_df['lam_epz'].values
-    lam_end_x = sample_df['lam_epx'].values
+    lam_start_z = sample_df['lam_vtx_pos_z'].values
+    lam_start_x = sample_df['lam_vtx_pos_x'].values
+    lam_end_z = sample_df['lam_end_pos_z'].values
+    lam_end_x = sample_df['lam_end_pos_x'].values
 
     # Neutron trajectory
-    neut_start_z = sample_df['lam_epz'].values
-    neut_start_x = sample_df['lam_epx'].values
-    neut_end_z = sample_df['neut_epz'].values
-    neut_end_x = sample_df['neut_epx'].values
+    neut_start_z = sample_df['lam_end_pos_z'].values
+    neut_start_x = sample_df['lam_end_pos_x'].values
+    neut_end_z = sample_df['neut_end_pos_z'].values
+    neut_end_x = sample_df['neut_end_pos_x'].values
 
     # Pi0 trajectory
-    pizero_start_z = sample_df['lam_epz'].values
-    pizero_start_x = sample_df['lam_epx'].values
-    pizero_end_z = sample_df['pizero_epz'].values
-    pizero_end_x = sample_df['pizero_epx'].values
+    pizero_start_z = sample_df['lam_end_pos_z'].values
+    pizero_start_x = sample_df['lam_end_pos_x'].values
+    pizero_end_z = sample_df['pizero_end_pos_z'].values
+    pizero_end_x = sample_df['pizero_end_pos_x'].values
 
     # Create line segments
     lam_segments = np.array([
@@ -508,7 +508,7 @@ def plot_undecayed_primary_lambdas(df, df_not_decayed):
 
     # Fixed logic: plot only if there ARE undecayed lambdas
     if undecayed_primary_percentage > 0:
-        plot_point(df_not_decayed['lam_epz'], df_not_decayed['lam_epx'], 
+        plot_point(df_not_decayed['lam_end_pos_z'], df_not_decayed['lam_end_pos_x'], 
                    filename="undecayed_primary_lambdas.png")
 
 
@@ -522,11 +522,11 @@ def plot_primary_vs_secondary_decay_points(df_primary, df_secondary, filename=No
     """
     fig, ax = create_plot_with_background()
 
-    ax.scatter(df_primary['lam_epz'], df_primary['lam_epx'],
+    ax.scatter(df_primary['lam_end_pos_z'], df_primary['lam_end_pos_x'],
                color='red', marker="o", s=20, alpha=0.5,
                label='Primary Λ⁰')
 
-    ax.scatter(df_secondary['lam_epz'], df_secondary['lam_epx'],
+    ax.scatter(df_secondary['lam_end_pos_z'], df_secondary['lam_end_pos_x'],
                color='blue', marker="s", s=20, alpha=0.5,
                label='Secondary Λ⁰')
 
@@ -557,11 +557,11 @@ def plot_primary_vs_secondary_birth_points(df_primary, df_secondary, filename=No
     """
     fig, ax = create_plot_with_background()
 
-    ax.scatter(df_secondary['lam_vz'], df_secondary['lam_vx'],
+    ax.scatter(df_secondary['lam_vtx_pos_z'], df_secondary['lam_vtx_pos_x'],
                color='blue', marker="s", s=20, alpha=0.5,
                label='Secondary Λ⁰')
 
-    ax.scatter(df_primary['lam_vz'], df_primary['lam_vx'],
+    ax.scatter(df_primary['lam_vtx_pos_z'], df_primary['lam_vtx_pos_x'],
                color='red', marker="o", s=20, alpha=0.5,
                label='Primary Λ⁰')
 
@@ -822,7 +822,7 @@ def save_all_plots(decay_modes, output_dir="analysis_results"):
     
     save_plot(
         lambda: plt_hist2d(
-            df_primary['lam_epz'], df_primary['lam_epx'],
+            df_primary['lam_end_pos_z'], df_primary['lam_end_pos_x'],
             title="Λ⁰ decay points distribution"
         ),
         "04_lambda_decay_points.png"
@@ -830,7 +830,7 @@ def save_all_plots(decay_modes, output_dir="analysis_results"):
     
     save_plot(
         lambda: plt_hist2d(
-            p_pi_minus['lam_epz'], p_pi_minus['lam_epx'],
+            p_pi_minus['lam_end_pos_z'], p_pi_minus['lam_end_pos_x'],
             title="Λ⁰ → p + π⁻ decay points"
         ),
         "05_proton_pion_decay_points.png"
@@ -844,7 +844,7 @@ def save_all_plots(decay_modes, output_dir="analysis_results"):
     
     save_plot(
         lambda: plt_hist2d(
-            p_pi_minus['pimin_epz'], p_pi_minus['pimin_epx'],
+            p_pi_minus['pimin_end_pos_z'], p_pi_minus['pimin_end_pos_x'],
             title="π⁻ end points"
         ),
         "07_pion_end_points.png"
@@ -852,7 +852,7 @@ def save_all_plots(decay_modes, output_dir="analysis_results"):
     
     save_plot(
         lambda: plt_hist2d(
-            n_pi_zero['lam_epz'], n_pi_zero['lam_epx'],
+            n_pi_zero['lam_end_pos_z'], n_pi_zero['lam_end_pos_x'],
             title="n + π⁰ decay points"
         ),
         "08_neutron_pizero_decay_points.png"
@@ -866,7 +866,7 @@ def save_all_plots(decay_modes, output_dir="analysis_results"):
     
     save_plot(
         lambda: plt_hist2d(
-            n_pi_zero['pizero_epz'], n_pi_zero['pizero_epx'],
+            n_pi_zero['pizero_end_pos_z'], n_pi_zero['pizero_end_pos_x'],
             title="π⁰ decay points"
         ),
         "10_pizero_decay_points.png"
@@ -874,7 +874,7 @@ def save_all_plots(decay_modes, output_dir="analysis_results"):
     
     save_plot(
         lambda: plt_hist2d(
-            n_pi_zero['gamone_epz'], n_pi_zero['gamone_epx'],
+            n_pi_zero['gamone_end_pos_z'], n_pi_zero['gamone_end_pos_x'],
             bins=150,
             title="Gamma end points"
         ),
@@ -947,7 +947,7 @@ def main():
                                              filename="03_primary_lambda_decay_z_distribution.png")
 
     plt_hist2d(
-        df_primary['lam_epz'], df_primary['lam_epx'],
+        df_primary['lam_end_pos_z'], df_primary['lam_end_pos_x'],
         bins=150,
         title="Λ⁰ decay points distribution",
         filename="04_lambda_decay_points.png"
@@ -955,7 +955,7 @@ def main():
 
     # Proton + Pi- decay analysis
     plt_hist2d(
-        df_ppim['lam_epz'], df_ppim['lam_epx'],
+        df_ppim['lam_end_pos_z'], df_ppim['lam_end_pos_x'],
         bins=150,
         title="Λ⁰ → p + π⁻ decay points distribution",
         filename="05_proton_pion_decay_points.png"
@@ -964,7 +964,7 @@ def main():
     plot_decay_trajectories(df_ppim, filename="06_proton_pion_trajectories.png")
 
     plt_hist2d(
-        df_ppim['pimin_epz'], df_ppim['pimin_epx'],
+        df_ppim['pimin_end_pos_z'], df_ppim['pimin_end_pos_x'],
         bins=150,
         title="π⁻ end points distribution",
         filename="07_pion_end_points.png"
@@ -974,8 +974,8 @@ def main():
     plot_particle_trajectory_histogram(
         particle_type='proton',
         dataframe=df_ppim,
-        start_x_col='prot_vx', start_z_col='prot_vz',
-        end_x_col='prot_epx', end_z_col='prot_epz',
+        start_x_col='prot_vtx_pos_x', start_z_col='prot_vtx_pos_z',
+        end_x_col='prot_end_pos_x', end_z_col='prot_end_pos_z',
         grid_x_step=100, grid_z_step=100,
         min_trajectories=10,
         cmap='viridis',
@@ -985,8 +985,8 @@ def main():
     plot_particle_trajectory_histogram(
         particle_type='pion',
         dataframe=df_ppim,
-        start_x_col='pimin_vx', start_z_col='pimin_vz',
-        end_x_col='pimin_epx', end_z_col='pimin_epz',
+        start_x_col='pimin_vtx_pos_x', start_z_col='pimin_vtx_pos_z',
+        end_x_col='pimin_end_pos_x', end_z_col='pimin_end_pos_z',
         grid_x_step=100, grid_z_step=100,
         min_trajectories=100,
         cmap='viridis',
@@ -995,7 +995,7 @@ def main():
 
     # 2D histogram of proton end points
     plt_hist2d(
-        df_ppim['prot_epz'], df_ppim['prot_epx'],
+        df_ppim['prot_end_pos_z'], df_ppim['prot_end_pos_x'],
         bins=150,
         title="Proton end points distribution",
         filename="10_proton_end_points.png"
@@ -1004,7 +1004,7 @@ def main():
     # Neutron + Pi0 decay analysis
     print("\nNeutron + π⁰ decay analysis...")
     plt_hist2d(
-        df_npzero['lam_epz'], df_npzero['lam_epx'],
+        df_npzero['lam_end_pos_z'], df_npzero['lam_end_pos_x'],
         bins=150,
         title="n + π⁰ decay points distribution",
         filename="11_neutron_pizero_decay_points.png"
@@ -1014,7 +1014,7 @@ def main():
                                            filename="12_neutron_pizero_trajectories.png")
 
     plt_hist2d(
-        df_npzero['pizero_epz'], df_npzero['pizero_epx'],
+        df_npzero['pizero_end_pos_z'], df_npzero['pizero_end_pos_x'],
         bins=150,
         title="π⁰ decay points distribution",
         filename="13_pizero_decay_points.png"
@@ -1022,7 +1022,7 @@ def main():
 
     # 2D histogram of gamma gamma end points
     plt_hist2d(
-        df_npzero['gamone_epz'], df_npzero['gamone_epx'],
+        df_npzero['gamone_end_pos_z'], df_npzero['gamone_end_pos_x'],
         bins=150,
         title="Gamma end points distribution",
         filename="14_gamma_end_points.png"
@@ -1030,7 +1030,7 @@ def main():
 
     # 2D histogram of neutron end points
     plt_hist2d(
-        df_npzero['neut_epz'], df_npzero['neut_epx'],
+        df_npzero['neut_end_pos_z'], df_npzero['neut_end_pos_x'],
         bins=150,
         title="Neutron end points distribution",
         filename="15_neutron_end_points.png"
@@ -1040,8 +1040,8 @@ def main():
     plot_particle_trajectory_histogram(
         particle_type='neut',
         dataframe=df_npzero,
-        start_x_col='neut_vx', start_z_col='neut_vz',
-        end_x_col='neut_epx', end_z_col='neut_epz',
+        start_x_col='neut_vtx_pos_x', start_z_col='neut_vtx_pos_z',
+        end_x_col='neut_end_pos_x', end_z_col='neut_end_pos_z',
         grid_x_step=100, grid_z_step=100,
         min_trajectories=10,
         cmap='viridis',
@@ -1052,8 +1052,8 @@ def main():
     plot_particle_trajectory_histogram(
         particle_type='pizero',
         dataframe=df_npzero,
-        start_x_col='pizero_vx', start_z_col='pizero_vz',
-        end_x_col='pizero_epx', end_z_col='pizero_epz',
+        start_x_col='pizero_vtx_pos_x', start_z_col='pizero_vtx_pos_z',
+        end_x_col='pizero_end_pos_x', end_z_col='pizero_end_pos_z',
         grid_x_step=300, grid_z_step=300,
         min_trajectories=100,
         cmap='viridis',

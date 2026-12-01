@@ -47,13 +47,13 @@ from sklearn.metrics import roc_curve, auc, confusion_matrix, ConfusionMatrixDis
 # ------------------------------------------------------------------------------
 FEATURE_COLS = [
     # Pion momentum
-    "pi_px", "pi_py", "pi_pz",
+    "pimin_mom_x", "pimin_mom_y", "pimin_mom_z",
     # Proton momentum
-    "prot_px", "prot_py", "prot_pz",
+    "prot_mom_x", "prot_mom_y", "prot_mom_z",
     # Pion first B0 tracker hit position
-    "pi_first_b0_x", "pi_first_b0_y", "pi_first_b0_z",
+    "pimin_first_b0_pos_x", "pimin_first_b0_pos_y", "pimin_first_b0_pos_z",
     # Proton first Roman-pot hit position
-    "prot_first_rp_x", "prot_first_rp_y", "prot_first_rp_z",
+    "prot_first_rp_pos_x", "prot_first_rp_pos_y", "prot_first_rp_pos_z",
 ]
 
 LABEL_COL = "is_true_lam"

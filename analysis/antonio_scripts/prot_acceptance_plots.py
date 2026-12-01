@@ -34,15 +34,15 @@ def fetch_hits_with_duckdb(path_hits: Path, detector_name: str, z_cut: float):
     """Select x,y,z for a single detector with z < z_cut, from a CSV/parquet hits
     file. Uses pandas (no duckdb dependency, which may be absent on the farm)."""
     suffix = Path(path_hits).suffix.lower()
-    cols = ["detector", "x", "y", "z"]
+    cols = ["hit_collection", "hit_pos_x", "hit_pos_y", "hit_pos_z"]
     if suffix in (".parquet", ".parq"):
         df = pd.read_parquet(path_hits, columns=cols)
     else:
         df = pd.read_csv(path_hits, usecols=cols)
-    for c in ("x", "y", "z"):
+    for c in ("hit_pos_x", "hit_pos_y", "hit_pos_z"):
         df[c] = pd.to_numeric(df[c], errors="coerce")
-    sel = df[(df["detector"] == detector_name) & (df["z"] < float(z_cut))]
-    return sel[["x", "y", "z"]].reset_index(drop=True)
+    sel = df[(df["hit_collection"] == detector_name) & (df["hit_pos_z"] < float(z_cut))]
+    return sel[["hit_pos_x", "hit_pos_y", "hit_pos_z"]].reset_index(drop=True)
 
 def make_and_save_hist2d(x, y, bins, out_path:Path, title, xlabel="x", ylabel="y", cmap="viridis"):
     """Make a 2D histogram plot and save it. Closes figure to free memory."""
@@ -104,17 +104,17 @@ def plot_and_tabulate(path_acceptance: Path, path_hits: Path, outdir: Path):
     lfhcal_df = fetch_hits_with_duckdb(path_hits, "LFHCALHits", z_cut=1e9)  # effectively no cut
 
     # === make and save histograms ===
-    make_and_save_hist2d(b0_df['x'], b0_df['y'], bins=(100,100),
+    make_and_save_hist2d(b0_df['hit_pos_x'], b0_df['hit_pos_y'], bins=(100,100),
                         out_path=outdir / "prot_B0.png",
                         title=r"1st Layer B0 Tracker Acceptance $p$",
                         xlabel="x (mm)", ylabel="y (mm)")
 
-    make_and_save_hist2d(rp_df['x'], rp_df['y'], bins=(100,100),
+    make_and_save_hist2d(rp_df['hit_pos_x'], rp_df['hit_pos_y'], bins=(100,100),
                         out_path=outdir / "prot_RP.png",
                         title=r"1st Layer Roman Pots Acceptance $p$",
                         xlabel="x (mm)", ylabel="y (mm)")
 
-    make_and_save_hist2d(lfhcal_df['x'], lfhcal_df['y'], bins=(100,100),
+    make_and_save_hist2d(lfhcal_df['hit_pos_x'], lfhcal_df['hit_pos_y'], bins=(100,100),
                         out_path=outdir / "prot_LFHCAL.png",
                         title=r"LFHCAL Acceptance $p$",
                         xlabel="x (mm)", ylabel="y (mm)")

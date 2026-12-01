@@ -8,17 +8,17 @@ from matplotlib.colors import LogNorm
 from mpl_toolkits.axes_grid1 import make_axes_locatable
 
 # column names expected in concatenated DataFrame (true MC values)
-PX_MC_COL = "mc_elec_px"
-PY_MC_COL = "mc_elec_py"
-PZ_MC_COL = "mc_elec_pz"
+PX_MC_COL = "mc_elec_mom_x"
+PY_MC_COL = "mc_elec_mom_y"
+PZ_MC_COL = "mc_elec_mom_z"
 xbjk_MC_COL = "mc_x"
 Q2_MC_COL = "mc_q2"
 Y_MC_COL = "mc_y"
 
 # column names expected in concatenated DataFrame (Reconstructed Values) (Electron Method)
-PX_COL = "elec_px"
-PY_COL = "elec_py"
-PZ_COL = "elec_pz"
+PX_COL = "elec_mom_x"
+PY_COL = "elec_mom_y"
+PZ_COL = "elec_mom_z"
 xbjk_COL = "electron_x"
 Q2_COL = "electron_q2"
 E_COL = "elec_energy"

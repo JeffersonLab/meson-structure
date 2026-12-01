@@ -5,8 +5,9 @@ Build a per-EVENT machine-learning dataset from per-PARTICLE feather files.
 Input
 -----
 One or more feather files produced by merge_reco_particles_to_feather.py.
-Each row there is a single reconstructed particle; the ``event`` column groups
-particles into events. Each feather file is one "event type" (= one class the
+Each row there is a single reconstructed particle; the ``evt`` column groups
+particles into events. Feathers built before 2026-09-30 carry the macro-era column
+names (``event``, ``px``, ...) and are renamed on load (LEGACY_COLUMNS below). Each feather file is one "event type" (= one class the
 network will learn to recognize), e.g.:
 
     class 0 : dis_nc_ep_9x130_q2_1to10       (user label "1")
@@ -30,14 +31,14 @@ zero-valued feature.
 Per-particle features (the "everything" feature set):
 
     present                      1 if the slot holds a real particle
-    p, px, py, pz, energy, mass  kinematics (|p| is the sort key, kept as a feature)
-    charge                       -1 / 0 / +1
+    p, rec_mom_x/y/z, rec_energy, rec_mass   kinematics (|p| is the sort key, kept as a feature)
+    rec_charge                   -1 / 0 / +1
     pid_<cat>                    one-hot particle-type category from the PDG code
                                  (unknown, e, mu, photon, pi, K, p, n_hadron, other)
     n_clusters, n_tracks         how many calorimeter clusters / tracks
-    n_cluster_hits               total calorimeter hits behind the clusters
-    n_track_measurements         tracker measurements on the tracks
-    n_tracker_hits               tracker hits behind those measurements
+    rec_n_cluster_hits           total calorimeter hits behind the clusters
+    rec_n_track_measurements     tracker measurements on the tracks
+    rec_n_tracker_hits           tracker hits behind those measurements
 
 Plus one event-level feature appended at the end:
 
@@ -110,9 +111,21 @@ def pdg_to_category(pdg: pd.Series) -> pd.Series:
 # Continuous per-particle columns taken straight from the particle table.
 # These get standardized (mean 0, std 1) later in training; the one-hot PID
 # columns and the `present` flag are already in [0, 1] and are left alone.
-KINEMATIC_COLS = ["p", "px", "py", "pz", "energy", "mass", "charge"]
-DETECTOR_COLS = ["n_clusters", "n_tracks", "n_cluster_hits",
-                 "n_track_measurements", "n_tracker_hits"]
+KINEMATIC_COLS = ["p", "rec_mom_x", "rec_mom_y", "rec_mom_z", "rec_energy", "rec_mass", "rec_charge"]
+DETECTOR_COLS = ["rec_n_clusters", "rec_n_tracks", "rec_n_cluster_hits",
+                 "rec_n_track_measurements", "rec_n_tracker_hits"]
+
+# Macro-era column names of reco_particles → the unified vocabulary of
+# simulation-pipeline/eic2ai/column_renames.py (the source of this table).
+LEGACY_COLUMNS = {
+    "event": "evt", "id": "rec_index", "pdg": "rec_pdg", "charge": "rec_charge", "energy": "rec_energy",
+    "mass": "rec_mass", "px": "rec_mom_x", "py": "rec_mom_y", "pz": "rec_mom_z",
+    "ref_x": "rec_ref_pos_x", "ref_y": "rec_ref_pos_y", "ref_z": "rec_ref_pos_z",
+    "pid_goodness": "rec_pid_goodness", "type": "rec_type", "n_clusters": "rec_n_clusters",
+    "n_tracks": "rec_n_tracks", "n_particles": "rec_n_particles", "n_particle_ids": "rec_n_particle_ids",
+    "n_cluster_hits": "rec_n_cluster_hits", "n_track_measurements": "rec_n_track_measurements",
+    "n_tracker_hits": "rec_n_tracker_hits",
+}
 
 
 def build_event_matrix(df: pd.DataFrame, top_n: int):
@@ -121,8 +134,8 @@ def build_event_matrix(df: pd.DataFrame, top_n: int):
     Parameters
     ----------
     df : pd.DataFrame
-        Particle table with at least: event, px, py, pz, energy, mass, charge,
-        pdg and the detector-count columns.
+        Particle table with at least: evt, rec_mom_x/y/z, rec_energy, rec_mass,
+        rec_charge, rec_pdg and the detector-count columns.
     top_n : int
         Number of highest-|p| particles kept per event.
 
@@ -134,24 +147,24 @@ def build_event_matrix(df: pd.DataFrame, top_n: int):
         a real-valued quantity that should be standardized during training.
     """
     df = df.copy()
-    df["p"] = np.sqrt(df["px"] ** 2 + df["py"] ** 2 + df["pz"] ** 2)
-    df["pid_cat"] = pdg_to_category(df["pdg"])
+    df["p"] = np.sqrt(df["rec_mom_x"] ** 2 + df["rec_mom_y"] ** 2 + df["rec_mom_z"] ** 2)
+    df["pid_cat"] = pdg_to_category(df["rec_pdg"])
 
     # Event multiplicity BEFORE the top-N cut - a per-event physics feature.
-    n_reco = df.groupby("event").size().rename("n_reco")
+    n_reco = df.groupby("evt").size().rename("n_reco")
 
     # Rank particles inside each event by momentum (0 = highest |p|) and keep
     # only the top_n. sort + cumcount is the vectorized version of
     # "for each event: sort particles, take first top_n".
-    df = df.sort_values(["event", "p"], ascending=[True, False], kind="mergesort")
-    df["rank"] = df.groupby("event").cumcount()
+    df = df.sort_values(["evt", "p"], ascending=[True, False], kind="mergesort")
+    df["rank"] = df.groupby("evt").cumcount()
     top = df[df["rank"] < top_n]
 
     # pivot: rows = events, columns = particle rank, values = one feature.
     # Missing (event, rank) cells - events with fewer than top_n particles -
     # become NaN, which we replace with 0 (zero padding).
     def pivot(col):
-        return top.pivot(index="event", columns="rank", values=col) \
+        return top.pivot(index="evt", columns="rank", values=col) \
                   .reindex(columns=range(top_n))
 
     # The `present` mask: 1 where the slot holds a real particle, 0 for padding.
@@ -243,10 +256,10 @@ Example:
         parts = []
         offset = 0
         for p in paths:
-            df = pd.read_feather(p)
-            df["event"] = df["event"] + offset
-            offset = int(df["event"].max()) + 1
-            print(f"  {p}: {df['event'].nunique():,} events")
+            df = pd.read_feather(p).rename(columns=LEGACY_COLUMNS)
+            df["evt"] = df["evt"] + offset
+            offset = int(df["evt"].max()) + 1
+            print(f"  {p}: {df['evt'].nunique():,} events")
             parts.append(df)
         df = pd.concat(parts, ignore_index=True)
 

@@ -85,14 +85,14 @@ COLUMN_CONFIG = {
     'ff_lam_exp_t': (100, -50, 0, r'$t$ [GeV$^2$] (FF $\Lambda$, Exp Beam)', False),
 
     # Scattered electron
-    'elec_id': (50, 0, 50, 'Electron ID', False),
+    'elec_index': (50, 0, 50, 'Electron ID', False),
     'elec_energy': (100, 0, 50, 'Electron Energy [GeV]', False),
-    'elec_px': (100, -20, 20, 'Electron $p_x$ [GeV/c]', False),
-    'elec_py': (100, -20, 20, 'Electron $p_y$ [GeV/c]', False),
-    'elec_pz': (100, -20, 20, 'Electron $p_z$ [GeV/c]', False),
-    'elec_ref_x': (100, -100, 100, 'Electron ref x [mm]', False),
-    'elec_ref_y': (100, -100, 100, 'Electron ref y [mm]', False),
-    'elec_ref_z': (100, -100, 100, 'Electron ref z [mm]', False),
+    'elec_mom_x': (100, -20, 20, 'Electron $p_x$ [GeV/c]', False),
+    'elec_mom_y': (100, -20, 20, 'Electron $p_y$ [GeV/c]', False),
+    'elec_mom_z': (100, -20, 20, 'Electron $p_z$ [GeV/c]', False),
+    'elec_ref_pos_x': (100, -100, 100, 'Electron ref x [mm]', False),
+    'elec_ref_pos_y': (100, -100, 100, 'Electron ref y [mm]', False),
+    'elec_ref_pos_z': (100, -100, 100, 'Electron ref z [mm]', False),
     'elec_pid_goodness': (100, 0, 1, 'Electron PID Goodness', False),
     'elec_type': (10, 0, 10, 'Electron Type', False),
     'elec_n_clusters': (10, 0, 10, 'Electron N Clusters', False),
@@ -101,29 +101,29 @@ COLUMN_CONFIG = {
     'elec_n_particle_ids': (10, 0, 10, 'Electron N Particle IDs', False),
 
     # MC scattered electron momentum
-    'mc_elec_px': (100, -20, 20, 'MC Electron $p_x$ [GeV/c]', False),
-    'mc_elec_py': (100, -20, 20, 'MC Electron $p_y$ [GeV/c]', False),
-    'mc_elec_pz': (100, -20, 20, 'MC Electron $p_z$ [GeV/c]', False),
+    'mc_elec_mom_x': (100, -20, 20, 'MC Electron $p_x$ [GeV/c]', False),
+    'mc_elec_mom_y': (100, -20, 20, 'MC Electron $p_y$ [GeV/c]', False),
+    'mc_elec_mom_z': (100, -20, 20, 'MC Electron $p_z$ [GeV/c]', False),
 
     # MC Lambda momentum
-    'mc_lam_px': (100, -20, 20, r'MC $\Lambda$ $p_x$ [GeV/c]', False),
-    'mc_lam_py': (100, -20, 20, r'MC $\Lambda$ $p_y$ [GeV/c]', False),
-    'mc_lam_pz': (100, 0, 150, r'MC $\Lambda$ $p_z$ [GeV/c]', False),
+    'mc_lam_mom_x': (100, -20, 20, r'MC $\Lambda$ $p_x$ [GeV/c]', False),
+    'mc_lam_mom_y': (100, -20, 20, r'MC $\Lambda$ $p_y$ [GeV/c]', False),
+    'mc_lam_mom_z': (100, 0, 150, r'MC $\Lambda$ $p_z$ [GeV/c]', False),
 
     # Far-forward Lambda momentum
-    'ff_lam_px': (100, -20, 20, r'FF $\Lambda$ $p_x$ [GeV/c]', False),
-    'ff_lam_py': (100, -20, 20, r'FF $\Lambda$ $p_y$ [GeV/c]', False),
-    'ff_lam_pz': (100, 0, 150, r'FF $\Lambda$ $p_z$ [GeV/c]', False),
+    'ff_lam_mom_x': (100, -20, 20, r'FF $\Lambda$ $p_x$ [GeV/c]', False),
+    'ff_lam_mom_y': (100, -20, 20, r'FF $\Lambda$ $p_y$ [GeV/c]', False),
+    'ff_lam_mom_z': (100, 0, 150, r'FF $\Lambda$ $p_z$ [GeV/c]', False),
 
     # MC beam proton momentum
-    'mc_beam_prot_px': (100, -5, 5, 'MC Beam Proton $p_x$ [GeV/c]', False),
-    'mc_beam_prot_py': (100, -5, 5, 'MC Beam Proton $p_y$ [GeV/c]', False),
-    'mc_beam_prot_pz': (100, 0, 300, 'MC Beam Proton $p_z$ [GeV/c]', False),
+    'mc_beam_prot_mom_x': (100, -5, 5, 'MC Beam Proton $p_x$ [GeV/c]', False),
+    'mc_beam_prot_mom_y': (100, -5, 5, 'MC Beam Proton $p_y$ [GeV/c]', False),
+    'mc_beam_prot_mom_z': (100, 0, 300, 'MC Beam Proton $p_z$ [GeV/c]', False),
 
     # MC beam electron momentum
-    'mc_beam_elec_px': (100, -1, 1, 'MC Beam Electron $p_x$ [GeV/c]', False),
-    'mc_beam_elec_py': (100, -1, 1, 'MC Beam Electron $p_y$ [GeV/c]', False),
-    'mc_beam_elec_pz': (100, -20, 0, 'MC Beam Electron $p_z$ [GeV/c]', False),
+    'mc_beam_elec_mom_x': (100, -1, 1, 'MC Beam Electron $p_x$ [GeV/c]', False),
+    'mc_beam_elec_mom_y': (100, -1, 1, 'MC Beam Electron $p_y$ [GeV/c]', False),
+    'mc_beam_elec_mom_z': (100, -20, 0, 'MC Beam Electron $p_z$ [GeV/c]', False),
 }
 
 
