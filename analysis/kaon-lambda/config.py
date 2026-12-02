@@ -13,6 +13,10 @@ DETECTORS = {
     'B0_ECal': 'ReconstructedB0EcalNeutrals',
     'LFHCAL': 'ReconstructedLFHCALNeutrals',
 }
+# Neutral (ZDC) Lambda collection, by EICrecon version: ReconstructedLambdaCandidates from
+# 1.44 (campaign 2026-12), ReconstructedLambdas before, ReconstructedFarForwardLambdas in
+# older files. The first one present in the file is used.
+LAMBDA_COLLECTIONS = ('ReconstructedLambdaCandidates', 'ReconstructedLambdas', 'ReconstructedFarForwardLambdas')
 Q2_EDGES = np.array([4., 10., 20., 40., 80., 160., 320., 640.])
 XB_EDGES = np.geomspace(1e-4, 1., 25)
 # Incident proton in the ePIC laboratory frame (same frame as EICrecon ROOT).

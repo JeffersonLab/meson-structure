@@ -5,7 +5,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from tqdm.auto import tqdm
-from config import (Q2_EDGES, XB_EDGES)
+from config import (LAMBDA_COLLECTIONS, Q2_EDGES, XB_EDGES)
 from plotting import _log_norm_from_positive
 
 
@@ -37,6 +37,27 @@ def _resolve_branch(tree, stem, field):
     return None
 
 
+def lambda_collection(tree):
+    """Name of the neutral Lambda collection in this file (see LAMBDA_COLLECTIONS)."""
+    for name in LAMBDA_COLLECTIONS:
+        if f'{name}/{name}.energy' in tree:
+            return name
+    raise KeyError(f'No Lambda collection in ROOT tree; looked for {", ".join(LAMBDA_COLLECTIONS)}')
+
+
+def truth_kinematics_collection(tree):
+    """Collection that holds the truth x, Q2 values.
+
+    Up to EICrecon 1.43 InclusiveKinematicsTruth holds the values. From 1.44 it is a
+    subset collection (InclusiveKinematicsTruth_objIdx) and the values are in
+    InclusiveKinematicsTruthBare.
+    """
+    for name in ('InclusiveKinematicsTruth', 'InclusiveKinematicsTruthBare'):
+        if _resolve_branch(tree, name, 'x') is not None:
+            return name
+    return 'InclusiveKinematicsTruth'
+
+
 def _event_scalar(arr, nmax):
     """Compute event scalar for the analysis."""
     import awkward as ak
@@ -57,10 +78,11 @@ def read_truth_dis(file, nmax):
     with uproot.open(file) as f:
         t = f['events']
         values = []
+        truth = truth_kinematics_collection(t)
         for field in ('x', 'Q2'):
-            key = _resolve_branch(t, 'InclusiveKinematicsTruth', field)
+            key = _resolve_branch(t, truth, field)
             if key is None:
-                print(f'[WARNING] InclusiveKinematicsTruth.{field} not found. '
+                print(f'[WARNING] {truth}.{field} not found. '
                       'Related maps require a real aligned truth DIS source.')
                 values.append(np.full(nmax, np.nan))
             else:

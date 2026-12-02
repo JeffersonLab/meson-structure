@@ -47,6 +47,10 @@ def leading(tree, collection, *, pdg=None, status=None, energy_from_mass=None):
 def dis(tree, method):
     """Read the event-level Bjorken x and Q² for a reconstruction method."""
     collection = f'InclusiveKinematics{method}'
+    # EICrecon 1.44 stores some methods (Truth, eSigma) as a subset collection
+    # (<name>_objIdx); the values are then in <name>Bare.
+    if branch(tree, collection, 'x', required=False) is None and branch(tree, collection + 'Bare', 'x', required=False) is not None:
+        collection += 'Bare'
     return (first(branch(tree, collection, 'x')), first(branch(tree, collection, 'Q2')))
 
 def beam_xl(particle, proton):

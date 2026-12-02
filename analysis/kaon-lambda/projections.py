@@ -4,6 +4,7 @@ import numpy as np
 import uproot
 from common.projection_root import dis, leading, meson_x, hist2, transitions
 from config import PROJECTION_TMAX, PROTON_MASS, PROTON_CROSSING_ANGLE_MRAD
+from root_io import lambda_collection
 
 
 def proton(beam, n):
@@ -16,7 +17,7 @@ def proton(beam, n):
 def lambda_coordinates(tree, method, beam, qedges=None):
     """Calculate event-level kinematic coordinates for the kaon channel."""
     xb,q=dis(tree,method)
-    reco=leading(tree,'ReconstructedLambdas')
+    reco=leading(tree,lambda_collection(tree))
     p=proton(beam,len(xb))
     mag=np.linalg.norm(p[:,1:],axis=1)
     xl=(reco[:,0]+np.sum(reco[:,1:]*p[:,1:],axis=1)/mag)/(p[:,0]+mag)
@@ -35,7 +36,7 @@ def make_response(path, method, src_edges, dst_edges, qedges, beam, pt_max=None)
         tree=file['events']; xb,qtruth=dis(tree,'Truth')
         truth=np.isfinite(xb)&np.isfinite(qtruth)&(xb>0)&(xb<1)&(qtruth>0)
         dx,dq,valid=lambda_coordinates(tree,method,beam)
-        present=np.isfinite(leading(tree,'ReconstructedLambdas')[:,0])
+        present=np.isfinite(leading(tree,lambda_collection(tree))[:,0])
         tagged=truth&present
         migration_sel=tagged&valid
         source=hist2(xb,qtruth,truth,src_edges,qedges)

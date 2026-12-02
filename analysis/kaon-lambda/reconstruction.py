@@ -8,7 +8,7 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 from tqdm.auto import tqdm
-from config import (BACKGROUND_DIAG_EVENTS, DETECTORS, MLSIGMA, MPSIGMA, RUN_FAST_BACKGROUND_DIAG, TMAX, VERTEX_MM_TO_M, XL_MAX)
+from config import (BACKGROUND_DIAG_EVENTS, DETECTORS, LAMBDA_COLLECTIONS, MLSIGMA, MPSIGMA, RUN_FAST_BACKGROUND_DIAG, TMAX, VERTEX_MM_TO_M, XL_MAX)
 from plotting import save_1d, save_2d, save_eff2d
 from physics import (collect_pi0_pairs, lambda_transfer_and_xl, select_best_pi0)
 from physics import _primary_mc_lambda
@@ -149,7 +149,7 @@ def analyze_reconstruction(file, out, max_events, background_file=None):
         print(f'[UPROOT] reading {n}/{tree.num_entries} events; no PODIO reader')
         if max_events and max_events <= 1: print('[TIP] use --dump-branches to inspect ROOT tree schema')
         mc_name,mc_fields=collection(tree,['MCParticles'],n)
-        la_name,la_fields=collection(tree,['ReconstructedLambdas','ReconstructedFarForwardLambdas'],n)
+        la_name,la_fields=collection(tree,list(LAMBDA_COLLECTIONS),n)
         print('[COLLECTIONS] MC:',mc_name,'Lambda:',la_name)
         if not mc_fields: print('[WARNING] MCParticles momentum/mass unavailable: inspect the branch inventory')
         if not la_fields: print('[WARNING] Lambda 4-vector unavailable; inspect ROOT branch names')
@@ -178,7 +178,7 @@ def analyze_reconstruction(file, out, max_events, background_file=None):
                 tb = fb['events']
                 nb = min(int(tb.num_entries), n)
                 bg_name, bg_fields = collection(
-                    tb, ['ReconstructedLambdas','ReconstructedFarForwardLambdas'], nb)
+                    tb, list(LAMBDA_COLLECTIONS), nb)
                 bg_tmp = event_vectors(bg_fields, nb)
                 # Do NOT load/convert the full background MCParticles collection.
                 # Background source distributions use their own sampled ROOT reads.

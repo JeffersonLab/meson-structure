@@ -68,4 +68,6 @@ Figures are saved in PNG format. Only CSV files required for uncertainty project
 
 Analysis cuts, binning, beam settings, luminosities, model parameters and LHAPDF configuration are defined in `config.py`.
 
+The Λ collection is the first of `LAMBDA_COLLECTIONS` in `config.py` present in the file: `ReconstructedLambdaCandidates` (EICrecon 1.44, campaign 2026-12), `ReconstructedLambdas` (earlier), `ReconstructedFarForwardLambdas` (older). Truth x and Q² come from `InclusiveKinematicsTruth`, or from `InclusiveKinematicsTruthBare` in EICrecon 1.44 files, where `InclusiveKinematicsTruth` is a subset collection without values.
+
 Use `python run_reconstruction.py --help` or `python run_projection.py --help` for all available options.

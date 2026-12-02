@@ -9,7 +9,7 @@ import matplotlib.pyplot as plt
 from tqdm.auto import tqdm
 from config import (BACKGROUND_DIAG_EVENTS, BACKGROUND_DIAG_MAX_PARTICLES_PER_SOURCE, BACKGROUND_PDG_LABELS, BACKGROUND_SOURCES, COLOR_NO_BACKGROUND, M_PI0, PLOT_FULL_DATA_RANGE, PROTON_ANGLE_RAD, PURITY_ASSOC, PURITY_CHUNK_EVENTS, PURITY_DEBUG_CANDIDATES, PURITY_SOURCES, Z_VERTEX_GRID_STEPS, Z_VERTEX_SCAN_MAX_M, Z_VERTEX_SCAN_MIN_M)
 from plotting import finite, _style_hist_axes, plot_stairs, _square_figure
-from root_io import _resolve_branch, write_rows_csv
+from root_io import _resolve_branch, lambda_collection, write_rows_csv
 
 
 
@@ -42,13 +42,13 @@ def _assoc_branches(name):
             f'_{name}_sim/_{name}_sim.collectionID']
 
 
-def _fast_truth_branches(tree, mapping):
+def _fast_truth_branches(tree, mapping, lam):
     """Return only branches on the measured Lambda-daughter-to-MC paths."""
     inv = {name: cid for cid, name in mapping.items()}
     daughter_names = [name for name in inv
                       if name.startswith('Reconstructed') and name.endswith('Neutrals')]
-    essential = _relation_branches('ReconstructedLambdas', 'particles')
-    essential += ['ReconstructedLambdas/ReconstructedLambdas.PDG',
+    essential = _relation_branches(lam, 'particles')
+    essential += [f'{lam}/{lam}.PDG',
                   'MCParticles/MCParticles.PDG',
                   'MCParticles/MCParticles.generatorStatus']
     essential += _relation_branches('MCParticles', 'parents')
@@ -100,7 +100,8 @@ def _association_truth(root_path, out, n_events, sample_label='mixed'):
         n_events = min(int(n_events), int(t.num_entries))
         ids = _truth_collection_ids(f)
         inv = {v:k for k,v in ids.items()}
-        branches, daughters, assocs = _fast_truth_branches(t, ids)
+        lam = lambda_collection(t)
+        branches, daughters, assocs = _fast_truth_branches(t, ids, lam)
         print(f'[TRUTH {sample_label}] branches={len(branches)}, daughter collections={len(daughters)}, '
               f'associations={len(assocs)}, events={n_events}', flush=True)
         if not assocs:
@@ -109,7 +110,7 @@ def _association_truth(root_path, out, n_events, sample_label='mixed'):
         if missing_det:
             print('[TRUTH WARNING] Missing detector associations:', missing_det, flush=True)
         pass  # No intermediate data export.
-        lam_id=inv['ReconstructedLambdas']; mc_id=inv['MCParticles']
+        lam_id=inv[lam]; mc_id=inv['MCParticles']
         for start in tqdm(range(0, n_events, PURITY_CHUNK_EVENTS),
                           desc=f'MC ancestry {sample_label}', unit='chunk', dynamic_ncols=True):
             stop=min(n_events,start+PURITY_CHUNK_EVENTS)
@@ -123,8 +124,8 @@ def _association_truth(root_path, out, n_events, sample_label='mixed'):
                     b,e,idx,cid=map(arr,_relation_branches(name,relation))
                     all_refs=list(zip(cid,idx))
                     return [all_refs[int(lo):int(hi)] for lo,hi in zip(b,e)]
-                lam_daughters=refs('ReconstructedLambdas','particles')
-                lam_pdg=arr('ReconstructedLambdas/ReconstructedLambdas.PDG')
+                lam_daughters=refs(lam,'particles')
+                lam_pdg=arr(f'{lam}/{lam}.PDG')
                 mc_pdg=arr('MCParticles/MCParticles.PDG')
                 mc_status=arr('MCParticles/MCParticles.generatorStatus')
                 mc_parents=refs('MCParticles','parents')
