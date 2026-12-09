@@ -2,7 +2,7 @@
 
 This page documents the 2026-12 meson structure simulation campaign.
 
-> (!) The campaign is still running. Status of 2026-12-01 16:00 ET is in the [Status](#status) table.
+> Production is complete (2026-12-03). One 2 µs frame file at 9x275 has no reconstruction; see [Status](#status).
 
 
 ## Overview
@@ -41,20 +41,19 @@ source is simulated alone into a pool; the TimeframeBuilder draws from the pools
 
 ## Status
 
-Status of 2026-12-01 16:00 ET (files of 200):
+Files of 200 on disk, checked 2026-12-09:
 
 | sample | energy | Geant4 | EICrecon | CSV |
 | --- | --- | ---: | ---: | ---: |
-| signal | 5x41 | 200 | 200 | 200 |
-| signal | 9x100 | 200 | 200 | 200 |
-| signal | 9x130 | 200 | 200 | 200 |
-| signal | 9x275 | 200 | 200 | 200 |
-| 200 ns frames | 9x100 | 200 | 3 | 0 |
-| 200 ns frames | 9x130 | 200 | 200 | 200 |
-| 200 ns frames | 9x275 | 200 | 0 | 0 |
-| 2 µs frames | 9x100, 9x130, 9x275 | not started | not started | not started |
+| signal | 5x41, 9x100, 9x130, 9x275 | 200 | 200 | 200 |
+| 200 ns frames | 9x100, 9x130, 9x275 | 200 | 200 | 200 |
+| 2 µs frames | 9x100, 9x130 | 200 | 200 | 200 |
+| 2 µs frames | 9x275 | 200 | 199 | 199 |
 
-The 2 µs frames are produced last, after the 200 ns frames are complete.
+EICrecon does not finish 2 µs frame file `msf_tfb2us_9x275_0060`: at frame 182 of 500 an ONNX
+algorithm runs past the 180 s worker timeout and, without the timeout, past 40 GB of memory. The
+file is kept as a reproducer of that EICrecon issue; the partial output is in
+`reco-tfb2us/9x275/accepted-missing/`.
 
 
 ## Software stack
@@ -135,19 +134,20 @@ Subdirectories (per-energy dirs `5x41`, `9x100`, `9x130`, `9x275`):
 The generator inputs are those of campaign 2026-07:
 `/work/eic3/users/romanov/meson-structure-2026-07/eg-hepmc/<energy>-priority`.
 
-Sizes on disk (200 files each unless noted):
+Sizes on disk (200 files each unless noted; checked 2026-12-09):
 
-| Energy | `dd4hep` | `reco` | `csv-reco` | `dd4hep-tfb200ns` | `reco-tfb200ns` | `csv-tfb200ns` |
-| ------ | -------: | -----: | ---------: | ----------------: | --------------: | -------------: |
-| 5x41   | 46 GB    | 36 GB  | 13 GB      | —                 | —               | —              |
-| 9x100  | 100 GB   | 83 GB  | 60 GB      | 147 GB            | in progress     | —              |
-| 9x130  | 119 GB   | 99 GB  | 77 GB      | 166 GB            | 145 GB          | 135 GB         |
-| 9x275  | 96 GB    | 77 GB  | 53 GB      | 144 GB            | in progress     | —              |
+| Energy | `dd4hep` | `reco` | `csv-reco` | `dd4hep-tfb200ns` | `reco-tfb200ns` | `csv-tfb200ns` | `dd4hep-tfb2us` | `reco-tfb2us` | `csv-tfb2us` |
+| ------ | -------: | -----: | ---------: | ----------------: | --------------: | -------------: | --------------: | ------------: | -----------: |
+| 5x41   | 53 GB    | 44 GB  | 13 GB      | —                 | —               | —              | —               | —             | —            |
+| 9x100  | 114 GB   | 97 GB  | 64 GB      | 166 GB            | 149 GB          | 147 GB         | 589 GB          | 569 GB        | 336 GB       |
+| 9x130  | 136 GB   | 115 GB | 81 GB      | 187 GB            | 166 GB          | 144 GB         | 610 GB          | 585 GB        | 243 GB       |
+| 9x275  | 111 GB   | 90 GB  | 56 GB      | 163 GB            | 143 GB          | 154 GB         | 597 GB          | 578 GB (199)  | 586 GB (199) |
 
 CSV tables per file: `event_index`, `mc_dis`, `mc_particles`, `mcpart_lambda`, `lambda_acceptance`,
 `acceptance_npi0`, `acceptance_ppim`, `acceptance_ppim_prot_hits`, `acceptance_ppim_pimin_hits`,
 `combinatorics_ppim`, `comb_candidates`, `comb_candidates_events`, `trk_hits`, `cal_hits`,
-`calo_clusters`, `reco_particles`, `reco_dis`, `reco_ff_lambda`, `reco_charged_lambda`.
+`calo_clusters`, `reco_particles`, `reco_dis`, `reco_ff_lambda`, `reco_charged_lambda`. The 2 µs frames
+have 18: the same without `mc_particles`.
 
 
 ## Pipeline config

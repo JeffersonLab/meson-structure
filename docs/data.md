@@ -1,5 +1,60 @@
 # Data
-*(last update of November 2026 — [campaign 2026-11](https://jeffersonlab.github.io/meson-structure/campaign-2026-11/campaign-2026-11.html))*
+*(last update of December 2026 — [campaign 2026-12](https://jeffersonlab.github.io/meson-structure/campaign-2026-12/campaign-2026-12.html))*
+
+## Latest campaign (2026-12)
+
+Campaign [2026-12](https://jeffersonlab.github.io/meson-structure/campaign-2026-12/campaign-2026-12.html)
+is the current data set: 100 000 K⁺Λ events per energy (5x41, 9x100, 9x130,
+9x275), each in three samples, all taken through EICrecon and the CSV
+conversion:
+
+| sample | content |
+| --- | --- |
+| signal | K⁺Λ events alone through Geant4, no background |
+| 200 ns frames | 20 bunch crossings; the signal in crossing 1; machine background on the EIC bunch pattern |
+| 2 µs frames | the signal on a random filled crossing; same background pools |
+
+5x41 has the signal sample only: the background inputs for this energy do not
+exist. Image `eicdev/eic-full:2026-12` (epic 26.12.0, geometry
+`epic_craterlake_no_zdc_lyso`, EICrecon 1.44.0 with Λ → p π⁻
+reconstruction); CSV tables written by [eic2ai](https://github.com/sroai/eic2ai).
+
+On JLab ifarm:
+
+```bash
+/work/eic3/users/romanov/meson-structure-2026-12
+  afterburner/<E>/        # generator events with crossing angle and beam effects
+  dd4hep/<E>/             # signal, Geant4: 200 files x 500 events (*.edm4hep.root)
+  dd4hep-tfb200ns/<E>/    # 200 ns frames: 200 files x 500 frames
+  dd4hep-tfb2us/<E>/      # 2 us frames: 200 files x 500 frames
+  reco/<E>/ reco-tfb200ns/<E>/ reco-tfb2us/<E>/    # EICrecon output (*.edm4eic.root)
+  csv-reco/<E>/ csv-tfb200ns/<E>/ csv-tfb2us/<E>/  # CSV tables, one <stem>.<table>.csv.zip per table
+  csv-unpacked/<E>/       # the per-event tables of csv-reco as plain *.csv
+  pools/<E>/<source>/     # each background source alone through Geant4
+```
+
+Production is complete. Sizes on disk (200 files per energy and sample):
+
+| Energy | `dd4hep` | `reco` | `csv-reco` | `dd4hep-tfb200ns` | `reco-tfb200ns` | `csv-tfb200ns` | `dd4hep-tfb2us` | `reco-tfb2us` | `csv-tfb2us` |
+| ------ | -------: | -----: | ---------: | ----------------: | --------------: | -------------: | --------------: | ------------: | -----------: |
+| 5x41   | 53 GB    | 44 GB  | 13 GB      | —                 | —               | —              | —               | —             | —            |
+| 9x100  | 114 GB   | 97 GB  | 64 GB      | 166 GB            | 149 GB          | 147 GB         | 589 GB          | 569 GB        | 336 GB       |
+| 9x130  | 136 GB   | 115 GB | 81 GB      | 187 GB            | 166 GB          | 144 GB         | 610 GB          | 585 GB        | 243 GB       |
+| 9x275  | 111 GB   | 90 GB  | 56 GB      | 163 GB            | 143 GB          | 154 GB         | 597 GB          | 578 GB*       | 586 GB*      |
+
+\* 199 of 200 files: EICrecon does not finish frame file
+`msf_tfb2us_9x275_0060` (it stops at frame 182 above 40 GB of memory), so
+that file has no reconstruction and no CSV.
+
+CSV tables per file: 19 for the signal and 200 ns samples (`event_index`, `mc_dis`,
+`mc_particles`, `mcpart_lambda`, `lambda_acceptance`, `acceptance_npi0`,
+`acceptance_ppim`, `acceptance_ppim_prot_hits`, `acceptance_ppim_pimin_hits`,
+`combinatorics_ppim`, `comb_candidates`, `comb_candidates_events`,
+`trk_hits`, `cal_hits`, `calo_clusters`, `reco_particles`, `reco_dis`,
+`reco_ff_lambda`, `reco_charged_lambda`); the 2 µs frames have the same
+tables without `mc_particles`. Charged Λ → p π⁻ candidates exist only at
+9x130; see the campaign page for the collection renames of EICrecon 1.44
+that analysis code has to follow.
 
 ## Timeframe data (2026-11)
 
