@@ -5,6 +5,18 @@ This page documents the meson structure simulation campaigns.
 > (!) For the list of files go to [DATA PAGE](data.md) 
 
 
+## Campaign 2027-01
+
+[Campaign 2027-01 Link](./campaign-2027-01/campaign-2027-01.md)
+
+Overview:
+- Generator v2.0.0 with weights that add up to the cross section; two channels: tagged Λ (kaon) and tagged neutron (pion).
+- Energies: 5x41, 9x100, 10x100, 9x130, 9x275, 18x275 GeV; signal sample, 200 ns and 2 µs frames (no frames at 5x41),
+  100,000 events each.
+- Charged Λ → p π⁻ reconstruction at every beam energy.
+- [Pion](./structure-functions/pion-neutron.md) and [kaon](./structure-functions/kaon-lambda.md) structure functions.
+
+
 ## Campaign 2026-12
 
 [Campaign 2026-12 Link](./campaign-2026-12/campaign-2026-12.md)

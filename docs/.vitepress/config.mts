@@ -61,7 +61,32 @@ export default defineConfig({
                 ]
             },
             {
-                // Only the current campaign is shown here; older campaigns stay
+                text: 'Campaign 2027-01',
+                link: '/campaign-2027-01/campaign-2027-01',
+                collapsed: true,
+                items: [
+                    { text: 'Campaign page', link: '/campaign-2027-01/campaign-2027-01' },
+                    { text: 'Generator kinematics', link: '/campaign-2027-01/eg-kinematics' },
+                    { text: 'Generator by beam energy', link: '/campaign-2027-01/eg-beams-compare' },
+                    { text: 'Generator DIS variables', link: '/campaign-2027-01/mc-dis' },
+                    { text: 'Λ decays', link: '/campaign-2027-01/mcpart-lambda' },
+                    { text: 'Acceptance', link: '/campaign-2027-01/acceptance' },
+                    { text: 'Decay products by detector', link: '/campaign-2027-01/acceptance-detectors' },
+                    { text: 'Reco DIS, every column', link: '/campaign-2027-01/reco-dis-all' },
+                    { text: 'Reco DIS, 1D', link: '/campaign-2027-01/reco-dis-1d' },
+                    { text: 'Reco against true, 2D', link: '/campaign-2027-01/reco-dis-2d' },
+                    { text: 'Scattered electron', link: '/campaign-2027-01/scattered-electron' },
+                    { text: '−t from the Λ', link: '/campaign-2027-01/t-analysis' },
+                    { text: 'Beam direction and −t', link: '/campaign-2027-01/beam-t-error' },
+                    { text: 'π-n: generator DIS variables', link: '/campaign-2027-01/pi-n-mc-dis' },
+                    { text: 'π-n: reco DIS, every column', link: '/campaign-2027-01/pi-n-reco-dis-all' },
+                    { text: 'π-n: reco DIS, 1D', link: '/campaign-2027-01/pi-n-reco-dis-1d' },
+                    { text: 'π-n: reco against true, 2D', link: '/campaign-2027-01/pi-n-reco-dis-2d' },
+                    { text: 'π-n: scattered electron', link: '/campaign-2027-01/pi-n-scattered-electron' },
+                ]
+            },
+            {
+                // The two latest campaigns are shown here; older campaigns stay
                 // reachable via the Campaigns page (/campaigns).
                 text: 'Campaign 2026-12',
                 link: '/campaign-2026-12/campaign-2026-12',
