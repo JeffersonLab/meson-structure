@@ -111,14 +111,15 @@ def create_histograms(e_energy, p_energy):
     hists[("kaon", "phi")] = Hist(RegAx(360, -np.pi, np.pi, name="phi", label=r"$\phi$ [rad]"))
     hists[("kaon", "eta")] = Hist(RegAx(100, -5, 5, name="eta", label=r"$\eta$ (pseudorapidity)"))
     
-    # Scattered lambda histograms
+    # Scattered lambda histograms: x_L from 0.35 and -t up to 2 GeV2 in generator v2.0.0
+    lambda_side = max(p_energy*0.03, 1.5)
     # Lambda will carry remaining momentum
-    hists[("lambda", "pt")] = Hist(RegAx(100, 0, 1, name="pt", label="pT [GeV/c]"))
-    hists[("lambda", "px")] = Hist(RegAx(200, -p_energy*0.03, p_energy*0.03, name="px", label="px [GeV/c]"))
-    hists[("lambda", "py")] = Hist(RegAx(200, -p_energy*0.03, p_energy*0.03, name="py", label="py [GeV/c]"))
-    hists[("lambda", "pz")] = Hist(RegAx(200, p_max*0.7, p_max*1.05, name="pz", label="pz [GeV/c]"))
-    hists[("lambda", "p")] = Hist(RegAx(200, p_max*0.7, p_max*1.05, name="p", label="P [GeV/c]"))
-    hists[("lambda", "angle_z_mrad")] = Hist(RegAx(100, 0, 40, name="angle_z", label="Min. angle with Z [mrad]"))
+    hists[("lambda", "pt")] = Hist(RegAx(150, 0, 1.5, name="pt", label="pT [GeV/c]"))
+    hists[("lambda", "px")] = Hist(RegAx(200, -lambda_side, lambda_side, name="px", label="px [GeV/c]"))
+    hists[("lambda", "py")] = Hist(RegAx(200, -lambda_side, lambda_side, name="py", label="py [GeV/c]"))
+    hists[("lambda", "pz")] = Hist(RegAx(200, 0, p_max*1.05, name="pz", label="pz [GeV/c]"))
+    hists[("lambda", "p")] = Hist(RegAx(200, 0, p_max*1.05, name="p", label="P [GeV/c]"))
+    hists[("lambda", "angle_z_mrad")] = Hist(RegAx(100, 0, 100, name="angle_z", label="Min. angle with Z [mrad]"))
     
     return hists
 

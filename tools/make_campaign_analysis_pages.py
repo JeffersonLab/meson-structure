@@ -13,6 +13,13 @@ and writes one markdown page per entry of PAGES to `docs/campaign-<campaign>/`. 
 is removed from plot file names (`q2_9x130GeV.png` -> `q2.png`), so one plot has the same name
 at every energy and the energy selector of the page can switch between them.
 
+Campaigns with several channels have one folder per channel; run the script once per channel:
+
+    python tools/make_campaign_analysis_pages.py /some/dir/k_lambda --campaign 2027-01 --note '...' \
+        --sample 'signal sample (tagged Λ, no background), 100 000 events per beam energy'
+    python tools/make_campaign_analysis_pages.py /some/dir/pi_n --campaign 2027-01 --slug-prefix pi-n- \
+        --title-suffix ' (tagged neutron)' --sample '...' --only mc-dis reco-dis-all reco-dis-1d reco-dis-2d scattered-electron
+
 `--older-than` leaves out, in the sections marked `drop_stale`, the plots a later run did not
 rewrite (their content is from old inputs).
 Stdlib only. Re-run it after new analysis output arrives; it rewrites pages and plots.
@@ -23,7 +30,7 @@ import argparse
 import re
 import shutil
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
 
@@ -146,7 +153,7 @@ def collect(source: Path, section: Section, energy: str | None, older_than: floa
     return plots
 
 
-def write_page(page: Page, analysis_root: Path, campaign: str, older_than: float | None) -> tuple[int, list[str]]:
+def write_page(page: Page, analysis_root: Path, campaign: str, older_than: float | None, note: str = "") -> tuple[int, list[str]]:
     public_base = f"/analysis/campaign-{campaign}/{page.slug}"
     public_dir = DOCS_DIR / "public" / "analysis" / f"campaign-{campaign}" / page.slug
     if public_dir.exists():
@@ -161,6 +168,8 @@ def write_page(page: Page, analysis_root: Path, campaign: str, older_than: float
         lines += [f"  '{e.replace('x', '×')} GeV': '{public_base}/{e}/'," for e in energies]
         lines += ["}", "</script>", ""]
     lines += [f"# {page.title}", "", f"Campaign [{campaign}](./campaign-{campaign}.md), {page.sample}.", "", page.intro, ""]
+    if note:
+        lines += [f"> {note}", ""]
     if page.per_energy:
         lines += ["The selector switches the beam energy or shows two energies side by side.", "",
                   '<PlotCompareViewer :sources="sources" default-mode="9×130 GeV">', ""]
@@ -208,12 +217,22 @@ def main() -> int:
     parser.add_argument("--campaign", default="2026-12")
     parser.add_argument("--older-than", default=None,
                         help="Leave out plots last written before this local time, e.g. '2026-12-01 00:40'.")
+    parser.add_argument("--note", default="", help="Notice below the introduction of every page.")
+    parser.add_argument("--sample", help="Replaces the sample description of the pages made from simulated events.")
+    parser.add_argument("--slug-prefix", default="", help="Before the page and plot folder names, e.g. 'pi-n-'.")
+    parser.add_argument("--title-suffix", default="", help="After the page titles.")
+    parser.add_argument("--only", nargs="*", help="Slugs of the pages to write; default all with analysis output.")
     args = parser.parse_args()
     older_than = datetime.strptime(args.older_than, "%Y-%m-%d %H:%M").timestamp() if args.older_than else None
 
     total = 0
     for page in PAGES:
-        copied, warnings = write_page(page, args.analysis_root, args.campaign, older_than)
+        if (args.only and page.slug not in args.only) or not (args.analysis_root / page.analysis).is_dir():
+            continue
+        simulated = page.sample == Page.sample
+        page = replace(page, slug=args.slug_prefix + page.slug, title=page.title + args.title_suffix,
+                       sample=args.sample if args.sample and simulated else page.sample)
+        copied, warnings = write_page(page, args.analysis_root, args.campaign, older_than, args.note)
         total += copied
         print(f"[pages] {page.slug:24s} {copied:5d} plots")
         for warning in warnings:

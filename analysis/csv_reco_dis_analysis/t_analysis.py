@@ -71,22 +71,22 @@ def create_histograms():
     """Create all histograms with predefined binning"""
     hists = {}
     
-    # 1D Histograms for t-values
+    # 1D Histograms for t-values. Generator v2.0.0 goes up to -t = 2 GeV2
     # mc_true_t: spectator t from MC truth
-    hists['mc_true_t'] = Hist(Axis(100, 0, 0.1, name="mc_true_t", label=r"$-t_{\mathrm{MC,true}}$ [GeV$^2$]")
+    hists['mc_true_t'] = Hist(Axis(150, 0, 3.0, name="mc_true_t", label=r"$-t_{\mathrm{MC,true}}$ [GeV$^2$]")
     )
     
     # mc_lam_tb_t: t calculated with true beam
-    hists['mc_lam_tb_t'] = Hist(Axis(100, 0, 0.1, name="mc_lam_tb_t", label=r"$-t_{\Lambda,\mathrm{true~beam}}$ [GeV$^2$]"))
+    hists['mc_lam_tb_t'] = Hist(Axis(150, 0, 3.0, name="mc_lam_tb_t", label=r"$-t_{\Lambda,\mathrm{true~beam}}$ [GeV$^2$]"))
     
     # mc_lam_exp_t: t calculated with experimental beam
-    hists['mc_lam_exp_t'] = Hist(Axis(100, 0, 100, name="mc_lam_exp_t", label=r"$t_{\Lambda,\mathrm{exp~beam}}$ [GeV$^2$]"))
+    hists['mc_lam_exp_t'] = Hist(Axis(150, 0, 3.0, name="mc_lam_exp_t", label=r"$t_{\Lambda,\mathrm{exp~beam}}$ [GeV$^2$]"))
     
     # ff_lam_tb_t: far-forward Lambda with true beam
-    hists['ff_lam_tb_t'] = Hist(Axis(100, 0, 0.1, name="ff_lam_tb_t", label=r"$t_{\mathrm{FF}\Lambda,\mathrm{true~beam}}$ [GeV$^2$]"))
+    hists['ff_lam_tb_t'] = Hist(Axis(150, 0, 3.0, name="ff_lam_tb_t", label=r"$t_{\mathrm{FF}\Lambda,\mathrm{true~beam}}$ [GeV$^2$]"))
     
     # ff_lam_exp_t: far-forward Lambda with experimental beam
-    hists['ff_lam_exp_t'] = Hist(Axis(100, 0, 0.1, name="ff_lam_exp_t", label=r"$t_{\mathrm{FF}\Lambda,\mathrm{exp~beam}}$ [GeV$^2$]"))
+    hists['ff_lam_exp_t'] = Hist(Axis(150, 0, 3.0, name="ff_lam_exp_t", label=r"$t_{\mathrm{FF}\Lambda,\mathrm{exp~beam}}$ [GeV$^2$]"))
     
     # DIS kinematics
     hists['mc_x'] = Hist(Axis(100, 1e-4, 1.0, name="mc_x", label=r"$x_{\mathrm{Bj}}$"))

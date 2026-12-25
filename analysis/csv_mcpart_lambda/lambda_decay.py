@@ -40,14 +40,14 @@ except ImportError:
 # Histogram Definitions
 ###############################################################################
 
-def create_histograms():
+def create_histograms(proton_momentum=50.0):
     """Create all histograms with explicit explicit names and predefined binning."""
     hists = {}
 
     # --- Lambda Kinematics ---
-    hists['hist_lam_p'] = Hist(Axis(100, 0.0, 50.0, name="p", label=r"True $\Lambda$ $|\vec{p}|$ [GeV/c]"))
+    hists['hist_lam_p'] = Hist(Axis(100, 0.0, 1.05 * proton_momentum, name="p", label=r"True $\Lambda$ $|\vec{p}|$ [GeV/c]"))
     hists['hist_lam_pt'] = Hist(Axis(100, 0.0, 5.0, name="pt", label=r"True $\Lambda$ $p_T$ [GeV/c]"))
-    hists['hist_lam_pz'] = Hist(Axis(120, -10.0, 50.0, name="pz", label=r"True $\Lambda$ $p_z$ [GeV/c]"))
+    hists['hist_lam_pz'] = Hist(Axis(120, -0.1 * proton_momentum, 1.1 * proton_momentum, name="pz", label=r"True $\Lambda$ $p_z$ [GeV/c]"))
     hists['hist_lam_eta'] = Hist(Axis(100, -6.0, 6.0, name="eta", label=r"True $\Lambda$ $\eta$"))
 
     # --- Lambda Decay Vertices ---
@@ -62,8 +62,8 @@ def create_histograms():
     )
 
     # --- Daughter Kinematics (Proton & Pion from p + pi- decay) ---
-    hists['hist_prot_p'] = Hist(Axis(100, 0.0, 50.0, name="p", label=r"True Proton $|\vec{p}|$ [GeV/c]"))
-    hists['hist_pimin_p'] = Hist(Axis(100, 0.0, 20.0, name="p", label=r"True $\pi^-$ $|\vec{p}|$ [GeV/c]"))
+    hists['hist_prot_p'] = Hist(Axis(100, 0.0, 1.05 * proton_momentum, name="p", label=r"True Proton $|\vec{p}|$ [GeV/c]"))
+    hists['hist_pimin_p'] = Hist(Axis(100, 0.0, 0.35 * proton_momentum, name="p", label=r"True $\pi^-$ $|\vec{p}|$ [GeV/c]"))
 
     return hists
 
@@ -298,7 +298,7 @@ def main():
     df = add_derived_columns(df)
 
     # --- Create & fill histograms ---
-    hists = create_histograms()
+    hists = create_histograms(float(args.beam.split('x')[1]) if args.beam else 50.0)
     fill_histograms(hists, df)
 
     # --- Plotting ---
