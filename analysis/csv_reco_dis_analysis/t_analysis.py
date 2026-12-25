@@ -80,61 +80,61 @@ def create_histograms():
     hists['mc_lam_tb_t'] = Hist(Axis(150, 0, 3.0, name="mc_lam_tb_t", label=r"$-t_{\Lambda,\mathrm{true~beam}}$ [GeV$^2$]"))
     
     # mc_lam_exp_t: t calculated with experimental beam
-    hists['mc_lam_exp_t'] = Hist(Axis(150, 0, 3.0, name="mc_lam_exp_t", label=r"$t_{\Lambda,\mathrm{exp~beam}}$ [GeV$^2$]"))
+    hists['mc_lam_exp_t'] = Hist(Axis(150, 0, 3.0, name="mc_lam_exp_t", label=r"$-t_{\Lambda,\mathrm{exp~beam}}$ [GeV$^2$]"))
     
     # ff_lam_tb_t: far-forward Lambda with true beam
-    hists['ff_lam_tb_t'] = Hist(Axis(150, 0, 3.0, name="ff_lam_tb_t", label=r"$t_{\mathrm{FF}\Lambda,\mathrm{true~beam}}$ [GeV$^2$]"))
+    hists['ff_lam_tb_t'] = Hist(Axis(150, 0, 3.0, name="ff_lam_tb_t", label=r"$-t_{\mathrm{FF}\Lambda,\mathrm{true~beam}}$ [GeV$^2$]"))
     
     # ff_lam_exp_t: far-forward Lambda with experimental beam
-    hists['ff_lam_exp_t'] = Hist(Axis(150, 0, 3.0, name="ff_lam_exp_t", label=r"$t_{\mathrm{FF}\Lambda,\mathrm{exp~beam}}$ [GeV$^2$]"))
+    hists['ff_lam_exp_t'] = Hist(Axis(150, 0, 3.0, name="ff_lam_exp_t", label=r"$-t_{\mathrm{FF}\Lambda,\mathrm{exp~beam}}$ [GeV$^2$]"))
     
     # DIS kinematics
     hists['mc_x'] = Hist(Axis(100, 1e-4, 1.0, name="mc_x", label=r"$x_{\mathrm{Bj}}$"))
     
-    hists['mc_q2'] = Hist(Axis(100, 1.0, 500.0, name="mc_q2", label=r"$Q^2$ [GeV$^2$]"))
+    hists['mc_q2'] = Hist(Axis(100, 1.0, 100.0, name="mc_q2", label=r"$Q^2$ [GeV$^2$]"))
     
     # 2D Histograms
     # 1. mc_x vs mc_q2 (with log x-axis)
     hists['mc_x_vs_mc_q2'] = Hist(
         Axis(50, 1e-4, 1.0, name="mc_x", label=r"$x_{\mathrm{Bj}}$"),
-        Axis(50, 1.0, 500.0, name="mc_q2", label=r"$Q^2$ [GeV$^2$]")
+        Axis(50, 1.0, 100.0, name="mc_q2", label=r"$Q^2$ [GeV$^2$]")
     )
     
     # 2. mc_true_t vs mc_x
     hists['mc_true_t_vs_mc_x'] = Hist(
         Axis(50, 1e-4, 1.0, name="mc_x", label=r"$x_{\mathrm{Bj}}$", transform=hist.axis.transform.log),
-        Axis(50, -2.0, 0.0, name="mc_true_t", label=r"$t_{\mathrm{MC,true}}$ [GeV$^2$]")
+        Axis(50, 0.0, 2.0, name="mc_true_t", label=r"$-t_{\mathrm{MC,true}}$ [GeV$^2$]")
     )
     
     # 3. mc_true_t vs mc_q2
     hists['mc_true_t_vs_mc_q2'] = Hist(
-        Axis(50, 1.0, 500.0, name="mc_q2", label=r"$Q^2$ [GeV$^2$]"),
-        Axis(50, -2.0, 0.0, name="mc_true_t", label=r"$t_{\mathrm{MC,true}}$ [GeV$^2$]")
+        Axis(50, 1.0, 100.0, name="mc_q2", label=r"$Q^2$ [GeV$^2$]"),
+        Axis(50, 0.0, 2.0, name="mc_true_t", label=r"$-t_{\mathrm{MC,true}}$ [GeV$^2$]")
     )
     
     # Correlation plots: t-values vs mc_true_t
     # 4. mc_lam_tb_t vs mc_true_t
     hists['mc_lam_tb_t_vs_mc_true_t'] = Hist(
-        Axis(50, -2.0, 0.0, name="mc_true_t", label=r"$t_{\mathrm{MC,true}}$ [GeV$^2$]"),
-        Axis(50, -2.0, 0.0, name="mc_lam_tb_t", label=r"$t_{\Lambda,\mathrm{true~beam}}$ [GeV$^2$]")
+        Axis(50, 0.0, 2.0, name="mc_true_t", label=r"$-t_{\mathrm{MC,true}}$ [GeV$^2$]"),
+        Axis(50, 0.0, 2.0, name="mc_lam_tb_t", label=r"$-t_{\Lambda,\mathrm{true~beam}}$ [GeV$^2$]")
     )
     
     # 5. mc_lam_exp_t vs mc_true_t
     hists['mc_lam_exp_t_vs_mc_true_t'] = Hist(
-        Axis(50, -2.0, 0.0, name="mc_true_t", label=r"$t_{\mathrm{MC,true}}$ [GeV$^2$]"),
-        Axis(50, -2.0, 0.0, name="mc_lam_exp_t", label=r"$t_{\Lambda,\mathrm{exp~beam}}$ [GeV$^2$]")
+        Axis(50, 0.0, 2.0, name="mc_true_t", label=r"$-t_{\mathrm{MC,true}}$ [GeV$^2$]"),
+        Axis(50, 0.0, 2.0, name="mc_lam_exp_t", label=r"$-t_{\Lambda,\mathrm{exp~beam}}$ [GeV$^2$]")
     )
     
     # 6. ff_lam_tb_t vs mc_true_t
     hists['ff_lam_tb_t_vs_mc_true_t'] = Hist(
-        Axis(50, -2.0, 0.0, name="mc_true_t", label=r"$t_{\mathrm{MC,true}}$ [GeV$^2$]"),
-        Axis(50, -2.0, 0.0, name="ff_lam_tb_t", label=r"$t_{\mathrm{FF}\Lambda,\mathrm{true~beam}}$ [GeV$^2$]")
+        Axis(50, 0.0, 2.0, name="mc_true_t", label=r"$-t_{\mathrm{MC,true}}$ [GeV$^2$]"),
+        Axis(50, 0.0, 2.0, name="ff_lam_tb_t", label=r"$-t_{\mathrm{FF}\Lambda,\mathrm{true~beam}}$ [GeV$^2$]")
     )
     
     # 7. ff_lam_exp_t vs mc_true_t
     hists['ff_lam_exp_t_vs_mc_true_t'] = Hist(
-        Axis(50, -2.0, 0.0, name="mc_true_t", label=r"$t_{\mathrm{MC,true}}$ [GeV$^2$]"),
-        Axis(50, -2.0, 0.0, name="ff_lam_exp_t", label=r"$t_{\mathrm{FF}\Lambda,\mathrm{exp~beam}}$ [GeV$^2$]")
+        Axis(50, 0.0, 2.0, name="mc_true_t", label=r"$-t_{\mathrm{MC,true}}$ [GeV$^2$]"),
+        Axis(50, 0.0, 2.0, name="ff_lam_exp_t", label=r"$-t_{\mathrm{FF}\Lambda,\mathrm{exp~beam}}$ [GeV$^2$]")
     )
     
     return hists
@@ -321,7 +321,7 @@ def plot_t_comparison(hists, output_dir, plot_number, t_columns, title_suffix=""
                 alpha=0.8
             )
     
-    ax.set_xlabel(r'$t$ [GeV$^2$]')
+    ax.set_xlabel(r'$-t$ [GeV$^2$]')
     ax.set_ylabel('Normalized Counts')
     ax.set_title(f't-value Comparison{title_suffix}')
     ax.legend(loc='best')

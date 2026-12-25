@@ -18,7 +18,7 @@ Campaigns with several channels have one folder per channel; run the script once
     python tools/make_campaign_analysis_pages.py /some/dir/k_lambda --campaign 2027-01 --note '...' \
         --sample 'signal sample (tagged Λ, no background), 100 000 events per beam energy'
     python tools/make_campaign_analysis_pages.py /some/dir/pi_n --campaign 2027-01 --slug-prefix pi-n- \
-        --title-suffix ' (tagged neutron)' --sample '...' --only mc-dis reco-dis-all reco-dis-1d reco-dis-2d scattered-electron
+        --title-suffix ' (tagged neutron)' --sample '...' --only mc-dis reco-dis-all reco-dis-1d reco-dis-2d scattered-electron --skip lam
 
 `--older-than` leaves out, in the sections marked `drop_stale`, the plots a later run did not
 rewrite (their content is from old inputs).
@@ -128,6 +128,7 @@ def strip_energy(file_name: str, energy: str) -> str:
     """`q2_9x130GeV.png` -> `q2.png`, `spectrum_9x130_all.png` -> `spectrum_all.png`."""
     name = file_name.replace(f"_{energy}GeV", "")
     name = name.replace(f"_{energy}_", "_")
+    name = re.sub(r"^\d\d_", "", name)              # reco_dis_all counts the filled columns, which differ by energy
     return name.replace(f"_{energy}.", ".")
 
 
@@ -137,7 +138,7 @@ def plot_title(file_name: str) -> str:
     return stem.replace("_", " ")
 
 
-def collect(source: Path, section: Section, energy: str | None, older_than: float | None) -> dict[str, Path]:
+def collect(source: Path, section: Section, energy: str | None, older_than: float | None, skip: str = "") -> dict[str, Path]:
     """Plot name on the website -> source file, for one section and one energy."""
     folder = (source / section.subdir).resolve()
     if not folder.is_dir():
@@ -147,13 +148,13 @@ def collect(source: Path, section: Section, energy: str | None, older_than: floa
         if section.drop_stale and older_than is not None and path.stat().st_mtime < older_than:
             continue
         name = strip_energy(path.name, energy) if energy else path.name
-        if section.name_prefix and not name.startswith(section.name_prefix):
+        if (section.name_prefix and not name.startswith(section.name_prefix)) or (skip and re.search(skip, name)):
             continue
         plots[name] = path
     return plots
 
 
-def write_page(page: Page, analysis_root: Path, campaign: str, older_than: float | None, note: str = "") -> tuple[int, list[str]]:
+def write_page(page: Page, analysis_root: Path, campaign: str, older_than: float | None, note: str = "", skip: str = "") -> tuple[int, list[str]]:
     public_base = f"/analysis/campaign-{campaign}/{page.slug}"
     public_dir = DOCS_DIR / "public" / "analysis" / f"campaign-{campaign}" / page.slug
     if public_dir.exists():
@@ -178,7 +179,7 @@ def write_page(page: Page, analysis_root: Path, campaign: str, older_than: float
         section_folder = f"{index + 1:02d}"          # keeps plots of different folders apart
         lines += [f"## {section.title}", ""]
         if not page.per_energy:
-            plots = collect(analysis_root / page.analysis, section, None, older_than)
+            plots = collect(analysis_root / page.analysis, section, None, older_than, skip)
             for name, path in plots.items():
                 target = public_dir / name
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -186,8 +187,10 @@ def write_page(page: Page, analysis_root: Path, campaign: str, older_than: float
                 copied += 1
                 lines += [f"### {plot_title(name)}", "", f"![{plot_title(name)}]({public_base}/{name})", ""]
             continue
-        per_energy = {e: collect(analysis_root / page.analysis / e, section, e, older_than) for e in energies}
-        names = sorted(set().union(*[set(p) for p in per_energy.values()]))
+        per_energy = {e: collect(analysis_root / page.analysis / e, section, e, older_than, skip) for e in energies}
+        # order of the energy with the most plots, then the names it does not have
+        fullest = max(per_energy.values(), key=len, default={})
+        names = list(fullest) + sorted(set().union(*map(set, per_energy.values())) - set(fullest))
         for name in names:
             missing = [e for e in energies if name not in per_energy[e]]
             if missing:
@@ -221,6 +224,7 @@ def main() -> int:
     parser.add_argument("--sample", help="Replaces the sample description of the pages made from simulated events.")
     parser.add_argument("--slug-prefix", default="", help="Before the page and plot folder names, e.g. 'pi-n-'.")
     parser.add_argument("--title-suffix", default="", help="After the page titles.")
+    parser.add_argument("--skip", default="", help="Regular expression: plots left out, by name.")
     parser.add_argument("--only", nargs="*", help="Slugs of the pages to write; default all with analysis output.")
     args = parser.parse_args()
     older_than = datetime.strptime(args.older_than, "%Y-%m-%d %H:%M").timestamp() if args.older_than else None
@@ -232,7 +236,7 @@ def main() -> int:
         simulated = page.sample == Page.sample
         page = replace(page, slug=args.slug_prefix + page.slug, title=page.title + args.title_suffix,
                        sample=args.sample if args.sample and simulated else page.sample)
-        copied, warnings = write_page(page, args.analysis_root, args.campaign, older_than, args.note)
+        copied, warnings = write_page(page, args.analysis_root, args.campaign, older_than, args.note, args.skip)
         total += copied
         print(f"[pages] {page.slug:24s} {copied:5d} plots")
         for warning in warnings:
