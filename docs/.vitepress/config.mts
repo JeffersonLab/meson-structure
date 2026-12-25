@@ -7,6 +7,9 @@ export default defineConfig({
     description: 'Documentation for meson-structure analysis',
     base: '/meson-structure/',
 
+    // Table fragments included by the structure-function pages
+    srcExclude: ['**/structure-functions/tables/*.md'],
+
     head: [
         ['link', { rel: 'icon', type: 'image/png', href: '/favicon.png' }],
         ['meta', { name: 'viewport', content: 'width=device-width, initial-scale=1.0' }],
@@ -48,6 +51,13 @@ export default defineConfig({
                     { text: 'CSV Data', link: '/data-csv' },
                     { text: 'Campaigns', link: '/campaigns' },
                     { text: 'Backgrounds', link: '/background' },
+                ]
+            },
+            {
+                text: 'Structure functions',
+                items: [
+                    { text: 'Pion, tagged neutron', link: '/structure-functions/pion-neutron' },
+                    { text: 'Kaon, tagged Λ', link: '/structure-functions/kaon-lambda' },
                 ]
             },
             {

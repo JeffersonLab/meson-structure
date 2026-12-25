@@ -1,0 +1,16 @@
+# Structure functions of the pion (tagged neutron) and the kaon (tagged Lambda): skim + extraction for one energy.
+# ROOT 6.40 (RDataFrame) from the campaign container. The common step for all energies: `runner.py --summary`.
+mode: per-energy
+use_container: true
+
+inputs:
+  reco_dir: eicrecon_dir
+  channel: channel
+
+extra_params:
+  threads: 8
+
+sbatch:
+  time: "02:00:00"
+  mem_gb: 12
+  cpus_per_task: 8
