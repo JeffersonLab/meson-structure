@@ -38,7 +38,7 @@ def main():
         run(sys.executable, here / "results.py", a.channel, extracts, a.outdir / "results")
         run(sys.executable, here / "figures.py", a.channel, extracts, a.outdir / "results", a.outdir / "figures")
         return
-    with tempfile.TemporaryDirectory() as tmp:
+    with tempfile.TemporaryDirectory(dir=a.outdir) as tmp:   # farm nodes do not execute programs from /tmp
         tmp = Path(tmp)
         if a.skims: skims = sorted(glob.glob(a.skims))
         else:
