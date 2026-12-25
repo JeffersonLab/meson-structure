@@ -112,13 +112,16 @@ for i, (h, lab, x0, x1) in enumerate((("xL", "x_{L} (reco - true)", -.3, .3), ("
 c.cd(6); legend(.1, .25, .95, .8, leg, .075); save(c, "resolution")
 
 # --- purity and usable bins
-c = canvas(1800, 1300, 2, 2); S.SetPalette(ROOT.kViridis); S.SetPaintTextFormat(".2f")
+c = canvas(1800, 1300, 2, 2); S.SetPalette(ROOT.kViridis);
 for i, e in enumerate(E):
     ed, b = R["energies"][e]["edges"], R["energies"][e]["bins"]["meson"]; nq = len(ed["Q2"]) - 1
     h = ROOT.TH2D(f"pur{e}", f"{name_e(e)};x_{{{M}}};Q^{{2}} (GeV^{{2}})", len(ed["XM"]) - 1, np.array(ed["XM"], float), nq, np.array(ed["Q2"], float)); h.SetDirectory(0); KEEP.append(h)
     for k, p in enumerate(b["purity"]):
         if b["neff"][k] >= (5 if KAON else 30) and p > 0: h.SetBinContent(k // nq + 1, k % nq + 1, round(p, 2))
-    p = c.cd(i + 1); p.SetLogx(); p.SetLogy(); p.SetMargin(.12, .13, .14, .09); h.SetMinimum(0); h.SetMaximum(1); h.SetMarkerSize(1.25); h.SetMarkerColor(ROOT.kWhite); h.GetYaxis().SetTitleOffset(1.05); h.Draw("COLZ TEXT")
+    p = c.cd(i + 1); p.SetLogx(); p.SetLogy(); p.SetMargin(.12, .13, .14, .09); h.SetMinimum(0); h.SetMaximum(1); h.GetYaxis().SetTitleOffset(1.05); h.Draw("COLZ")
+    for k, v in enumerate(b["purity"]):         # at the centre of the cell on the logarithmic axes
+        if b["neff"][k] >= (5 if KAON else 30) and v > 0:
+            (x0, x1), (y0, y1) = ed["XM"][k // nq:k // nq + 2], ed["Q2"][k % nq:k % nq + 2]; t = ROOT.TLatex(np.sqrt(x0 * x1), np.sqrt(y0 * y1), f"{v:.2f}"); t.SetTextFont(42); t.SetTextAlign(22); t.SetTextSize(.033 if KAON else .026); t.SetTextColor(ROOT.kBlack if v > .8 else ROOT.kWhite); t.Draw(); KEEP.append(t)
 save(c, "purity")
 
 # --- closure
