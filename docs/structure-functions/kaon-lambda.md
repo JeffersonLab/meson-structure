@@ -2,7 +2,7 @@
 
 Simulation study with campaign 2027-01, clean signal without machine background. Draft of 2026-12-25.
 
-> The results on this page use one million simulated events per beam energy. The remaining nine million generated events per energy are being simulated, those with x<sub>L</sub> > 0.7 first.
+> The results on this page use all 10 million generated events per beam energy in the measured region, x<sub>L</sub> > 0.5, and one million outside it. The remaining events outside are not simulated yet.
 
 ## Abstract
 
@@ -10,8 +10,8 @@ We study the measurement of the kaon structure function F<sub>2</sub><sup>K</sup
 deep inelastic scattering with a leading Λ, e p → e′ Λ X. Events of the one-kaon-exchange process are generated at 5×41, 9×100, 9×130 and 9×275 GeV and passed
 through the full detector simulation and the standard reconstruction. The Λ is reconstructed in p π⁻ and in n π⁰. With the JAM 2025 kaon distributions and a kaon flux
 fitted to pp → Λ X, 0.22–0.31 nb are produced with x<sub>L</sub> > 0.5, and 1.2–2.9 % of this cross section is reconstructed. For 10 fb<sup>−1</sup> this is
-35 000–79 000 events per beam energy, a median statistical error of 2 % in a bin of F<sub>2</sub><sup>K</sup>. The 28 bins that can be used cover 0.001 < x<sub>K</sub> < 0.6 and 3 < Q² < 100 GeV².
-The kaon flux is the largest uncertainty: +50 / −27 % from the cutoff of the form used here, and about +70 % with an exponential form. The correction for the detector depends on the flux model by 7–31 % (median per beam energy).
+35 000–79 000 events per beam energy, a median statistical error of 3.4 % in a bin of F<sub>2</sub><sup>K</sup>. The 54 bins that can be used cover 0.001 < x<sub>K</sub> < 0.9 and 3 < Q² < 300 GeV².
+The kaon flux is the largest uncertainty: +50 / −27 % from the cutoff of the form used here, and about +70 % with an exponential form. The correction for the detector depends on the flux model by 7–27 % (median per beam energy). When the flux in the simulation is adjusted to the measured x<sub>L</sub> and t distributions, 2–3 % remain.
 
 ## Introduction
 
@@ -53,7 +53,7 @@ at x<sub>L</sub> = 0.7 and 0.05 GeV² at 0.9. The kaon pole lies at t = m<sub>K<
 | Item | Value |
 |---|---|
 | Generator | EIC_mesonsf_generator v2.0.0, p → Λ K⁺, 10 million events per beam energy |
-| Simulated events | the first 1 million per beam energy |
+| Simulated events | the first 1 million per beam energy, and from the other 9 million those in the measured region (0.49 < x<sub>L</sub>, Q² > 2.9 GeV², 0.045 < y < 0.96, −t < 1.0 GeV²): 1.7–2.5 million more |
 | Beam effects | 25 mrad crossing angle, momentum spread, divergence and vertex spread of the EIC afterburner |
 | Detector | full ePIC geometry in Geant4, which also decays the Λ |
 | Reconstruction | EICrecon 1.44 with updated far-forward transfer maps |
@@ -79,7 +79,7 @@ s of the Λ K system, exp[2 (m<sub>p</sub>² − s)/Λ²], with Λ = 1.532 GeV f
 
 The flux in the generator, a dipole in the invariant mass with 1.003 GeV, has the x<sub>L</sub> shape of the exponential in s and is about three times lower. Compared with the forms in t it is 2.6 times lower
 at x<sub>L</sub> = 0.7, 5.5 times at 0.8 and 25 times at 0.9. Few generated events therefore lie at the large x<sub>L</sub> that the
-measurement needs, and those few get large weights. One million events at 9×100 GeV count as 1760 events of equal weight in the bins of F<sub>2</sub><sup>K</sup>.
+measurement needs, and those few get large weights. In the bins of F<sub>2</sub><sup>K</sup> at 9×100 GeV the sample counts as 12 500 events of equal weight.
 
 Every simulated event gets one weight per model, the ratio of model to generator at the true (x<sub>L</sub>, t, x<sub>K</sub>, Q²).
 
@@ -104,15 +104,15 @@ geometric acceptance, which is 35 % at 250 GeV.
 
 ![Resolution of the kinematic variables](/analysis/structure-functions/k_lambda_resolution.png)
 
-*Figure 3. Reconstructed against true x<sub>L</sub>, −t, x, Q² and x<sub>K</sub> for the decay mode that dominates at each energy. All distributions are normalised to unit area.*
+*Figure 3. Reconstructed against true x<sub>L</sub>, −t, x, Q² and x<sub>K</sub> for the decay mode that dominates at each energy. All distributions have the weights of the JAM kaon and the chiral flux and are normalised to unit area.*
 
 | 68 % half-width | 5×41 GeV, p π⁻ | 9×100 GeV, p π⁻ | 9×130 GeV, p π⁻ | 9×275 GeV, n π⁰ |
 |---|---|---|---|---|
-| x<sub>L</sub> | 0.012 | 0.014 | 0.017 | 0.048 |
-| −t (GeV²) | 0.026 | 0.051 | 0.060 | 0.113 |
-| x, relative | 6.1 % | 9.8 % | 10 % | 9.8 % |
-| Q², relative | 1.2 % | 1.8 % | 1.8 % | 1.8 % |
-| x<sub>K</sub>, relative | 9.3 % | 14 % | 15 % | 21 % |
+| x<sub>L</sub> | 0.013 | 0.016 | 0.019 | 0.055 |
+| −t (GeV²) | 0.024 | 0.048 | 0.058 | 0.089 |
+| x, relative | 6.6 % | 11 % | 11 % | 10 % |
+| Q², relative | 1.2 % | 1.8 % | 1.9 % | 1.8 % |
+| x<sub>K</sub>, relative | 12 % | 16 % | 17 % | 28 % |
 
 The p π⁻ mode measures x<sub>L</sub> three to four times better than a calorimeter, and with it x<sub>K</sub>.
 
@@ -132,7 +132,7 @@ The p π⁻ mode measures x<sub>L</sub> three to four times better than a calori
 
 *Figure 4. Fraction of generated events with a reconstructed electron and Λ, both decay modes, against true x<sub>L</sub> and −t.*
 
-At 9×100 GeV the fraction rises from 1 % at −t = 0.4 GeV² to 9 % at 0.9 GeV². The average over −t therefore depends on the slope of the flux in t.
+At 9×100 GeV the fraction rises from 1 % at −t = 0.4 GeV² to 8 % at 0.9 GeV². The average over −t therefore depends on the slope of the flux in t.
 
 <!--@include: ./tables/k_lambda-yields.md-->
 
@@ -156,30 +156,60 @@ the JAM input for both. In the third the corrections come from the generator mod
 
 *Figure 6. Extracted / input F<sub>2</sub><sup>K</sup> in each used bin, ordered by x<sub>K</sub> and Q², for the second and third test of Table 3. Errors are those of the simulated sample.*
 
-With the correction from the same model, the mean over all bins of F<sub>2</sub><sup>K</sup> is 1.06 ± 0.03 for the generator and 1.07 ± 0.03 for JAM. With the two halves exchanged it is 0.97 ± 0.03 and 0.96 ± 0.03.
-The deviation changes sign, so it is a fluctuation between the halves; the ratio of two small samples adds about 1.5 %. Taken as one bin, x<sub>L</sub> > 0.5, the test with the generator gives 1.05 ± 0.04, 0.98 ± 0.03, 1.07 ± 0.04 and
-1.00 ± 0.05 for the four beam energies, on average 1.02 ± 0.02, and with the JAM input 1.03 ± 0.05, 0.99 ± 0.04, 1.08 ± 0.05 and 1.00 ± 0.06, on average 1.01 ± 0.02.
+With the correction from the same model, the mean over all bins of F<sub>2</sub><sup>K</sup> is 1.00 ± 0.01 for the generator and for JAM. Taken as one bin, x<sub>L</sub> > 0.5, the test with
+the JAM input gives 1.00 ± 0.02, 0.99 ± 0.02, 0.99 ± 0.02 and 0.97 ± 0.03 for the four beam energies.
 
-The third test shows the dependence on the model: at 9×100 GeV the correction from the generator gives a result 16 ± 5 % too high. The change of the correction with each flux, as the median over the bins, is:
+The third test shows the dependence on the model: the correction from the generator changes the result by +14 ± 2 % at 9×100 GeV and by −18 ± 3 % at 9×275 GeV. Two effects cause this.
+At 9×100 GeV the efficiency depends strongly on −t, and the models differ in their t slope. At 9×275 GeV the x<sub>L</sub> resolution of the calorimeter brings events from lower x<sub>L</sub> above the
+cut at 0.7: 15 % of the selected events with the flux used here, 31 % with the exponential in s.
 
-| Beams (GeV) | cutoff 1.0 / 1.2 GeV | Pauli-Villars | exponential in s |
-|---|---|---|---|
-| 5×41 | +1 / −1 % | −7 % | +3 % |
-| 9×100 | −7 / +6 % | +27 % | −15 % |
-| 9×130 | −2 / +2 % | +9 % | +9 % |
-| 9×275 | −1 / +1 % | +2 % | +31 % |
+### Adjustment of the flux in the simulation
 
-*Table 4. Change of the detector correction with the flux model. The kaon structure function (JAM or continuum Schwinger) changes it by 1 % or less in the median.*
+The measured distribution of x<sub>L</sub> and −t contains the information that the correction needs. The weights of the simulated events are multiplied by
 
-Two effects cause this. At 9×100 GeV the efficiency depends strongly on −t, and the models differ in their t slope. At 9×275 GeV the x<sub>L</sub> resolution of the calorimeter
-brings events from lower x<sub>L</sub> above the cut at 0.7: 15 % of the selected events with the flux used here, 31 % with the exponential in s. The efficiency itself changes by 2 % or less there. More simulated events do not reduce either effect. A correction in bins of −t, and a flux adjusted to the measured x<sub>L</sub> and t distributions, will reduce them; both need the larger sample.
+<div class="formula">
+exp( c<sub>0</sub> + c<sub>1</sub> u + c<sub>2</sub> v + c<sub>3</sub> u² + c<sub>4</sub> v² + c<sub>5</sub> u v ), &nbsp; u = (x<sub>L</sub> − 0.8) / 0.1, &nbsp; v = (−t − 0.4 GeV²) / (0.2 GeV²)
+</div>
+
+with the true x<sub>L</sub> and t of the event. The six coefficients are fitted to the reconstructed distribution in 10 × 10 bins, 0.5 < x<sub>L</sub> < 1 and −0.1 < −t < 0.9 GeV². The correction is then calculated
+with these weights. The normalisation of the flux does not enter the correction. It stays an uncertainty of F<sub>2</sub><sup>K</sup>.
+
+To test the method, pseudo-data are made with each flux and each F<sub>2</sub><sup>K</sup>, while the simulation starts from the nominal flux. The difference between the adjusted correction and the one of the pseudo-data's own model
+is what remains of the model dependence:
+
+| Beams (GeV) | Pauli-Villars | exponential in s | largest of all models, median | same, worst bin |
+|---|---|---|---|---|
+| 5×41 | −7 → 0 % | −1 → −2 % | 7 → 2 % | 10 → 10 % |
+| 9×100 | +27 → 0 % | −16 → +2 % | 27 → 2 % | 137 → 43 % |
+| 9×130 | +8 → 0 % | +9 → −1 % | 9 → 2 % | 57 → 8 % |
+| 9×275 | +2 → 0 % | +26 → −1 % | 26 → 3 % | 65 → 5 % |
+
+*Table 4. Change of the correction with the model, before → after the adjustment. The first two columns are medians over the bins. The models are four fluxes, the continuum Schwinger kaon and the JAM pion.*
+
+![Model dependence of the correction before and after the adjustment](/analysis/structure-functions/k_lambda_model_dependence.png)
+
+*Figure 7. Largest change of the correction among the models of Table 4, for each used bin of F<sub>2</sub><sup>K</sup>, on a logarithmic scale.*
+
+The bin with 43 % is 0.3 < x<sub>K</sub> < 0.6, 3 < Q² < 10 GeV² at 9×100 GeV, where only 30 % of the events were generated in the bin. What remains at x<sub>K</sub> > 0.6 comes from the shape of F<sub>2</sub><sup>K</sup>, which the fit does not change.
+The statistical error of the fit for 10 fb<sup>−1</sup> changes the correction by about 1 % or less.
+
+In this test the pseudo-data and the simulation share their events, so that no fluctuation hides a bias. The second test uses independent halves:
+
+<!--@include: ./tables/k_lambda-adjusted.md-->
+
+*Table 5. Corrected pseudo-data / input, weighted mean over the bins of F<sub>2</sub><sup>K</sup>, before → after the adjustment. The columns are the models of the pseudo-data. The two numbers are the two assignments of the halves.
+The error is the statistical one of a single number, without the fit.*
+
+After the adjustment the results agree with 1 within 5 %, also for pseudo-data from the generator, whose F<sub>2</sub><sup>K</sup> is up to 14 times lower. Single bins at large x<sub>K</sub> still deviate strongly for this model,
+because the fit does not adjust F<sub>2</sub><sup>K</sup>. A measurement would repeat the correction with the extracted F<sub>2</sub><sup>K</sup>.
 
 ## Uncertainties
 
 | Source | Size | Origin |
 |---|---|---|
-| Statistical, 10 fb<sup>−1</sup> | 0.8–4 % per bin, median 2 % | this analysis |
-| Correction, dependence on the model | median 7 % at 5×41, 27 % at 9×100, 13 % at 9×130, 31 % at 9×275 GeV | this analysis: largest change among four fluxes and two F<sub>2</sub><sup>K</sup> |
+| Statistical, 10 fb<sup>−1</sup> | 0.7–16 % per bin, median 3.4 % | this analysis |
+| Correction, dependence on the model | median 2 % at 5×41, 9×100 and 9×130, 3 % at 9×275 GeV | this analysis, flux adjusted to the data; largest change among four fluxes and two F<sub>2</sub><sup>K</sup> |
+| Correction, fit of the flux | 1 % or less | this analysis |
 | Acceptance | 8 % | EicC study [5] |
 | Luminosity | 3 % | EicC study [5] |
 | Method | 2 % | EicC study [5] |
@@ -198,7 +228,7 @@ The spread between the forms of the flux depends on x<sub>L</sub>. Relative to t
 | 0.8 | 0.67 / 1.36 | 1.14 | 0.53 | 0.18 |
 | 0.9 | 0.69 / 1.33 | 1.07 | 0.09 | 0.04 |
 
-*Table 5. Kaon fluxes relative to the t-dependent dipole with 1.1 GeV.*
+*Table 6. Kaon fluxes relative to the t-dependent dipole with 1.1 GeV.*
 
 The forms in t agree within their cutoff errors. The exponential in s falls ten times below them at x<sub>L</sub> = 0.9. The x<sub>L</sub> distribution of the measured Λ separates these
 forms, so the flux should be fitted together with F<sub>2</sub><sup>K</sup>, as JAM does for the pion. The flux error is common to all points at the same x<sub>L</sub>. The ratio F<sub>2</sub><sup>K</sup>(x<sub>K</sub>, Q²) between bins, and the comparison of beam energies, are
@@ -208,23 +238,26 @@ affected less. A measurement of leading Λ over the full x<sub>L</sub> and t ran
 
 ![Projected kaon structure function](/analysis/structure-functions/k_lambda_f2_meson.png)
 
-*Figure 7. Projected F<sub>2</sub><sup>K</sup> for 10 fb<sup>−1</sup> per beam energy. The points are placed on the JAM 2025 input at the bin centre; the errors are statistical, model
-dependence, acceptance, luminosity, method and Σ⁰ in quadrature. The flux error is not included. Points of different energies are shifted sideways for visibility.*
+*Figure 8. Projected F<sub>2</sub><sup>K</sup> for 10 fb<sup>−1</sup> per beam energy. The points are placed on the JAM 2025 input at the bin centre; the errors are statistical, model
+dependence after the adjustment, its fit error, acceptance, luminosity, method and Σ⁰ in quadrature. The flux error is not included. Points of different energies are shifted sideways for visibility.*
 
-The 9×275 GeV data go down to x<sub>K</sub> = 0.001, the 5×41 GeV data up to 0.6. The 5×41 GeV data have the smallest errors, 12–15 % per bin.
-For x<sub>K</sub> > 0.01 JAM and the continuum Schwinger prediction differ by at most 16 %, about the size of the smallest projected errors. At x<sub>K</sub> = 0.005 the continuum Schwinger prediction is 1.5 times JAM; the projected error of the 9×130 GeV point is 13 %. The flux error comes on top of these numbers.
+The 9×275 GeV data go down to x<sub>K</sub> = 0.001, the 5×41 and 9×100 GeV data up to 0.9. The median projected error is 11 % per bin, of which 10 % are the acceptance, luminosity, method and Σ⁰ errors taken from the EicC study.
+For x<sub>K</sub> > 0.01 JAM and the continuum Schwinger prediction differ by at most 16 %, one to two projected errors. At x<sub>K</sub> = 0.005 the continuum Schwinger prediction is 1.5 times JAM, more than four projected errors. The flux error comes on top of these numbers.
 
 ![Projected tagged structure function](/analysis/structure-functions/k_lambda_f2_tagged.png)
 
-*Figure 8. Projected F<sub>2</sub><sup>LΛ(3)</sup> against x<sub>L</sub> in the (x, Q²) bins with most x<sub>L</sub> points at each energy. The points are placed on the model,
-flux times F<sub>2</sub><sup>K</sup>, at the bin centre in x and Q²; the errors are those of Figure 7. The measurement of this quantity needs no flux model.*
+*Figure 9. Projected F<sub>2</sub><sup>LΛ(3)</sup> against x<sub>L</sub> in the (x, Q²) bins with most x<sub>L</sub> points at each energy. The points are placed on the model,
+flux times F<sub>2</sub><sup>K</sup>, at the bin centre in x and Q²; the errors are those of Figure 8. The measurement of this quantity needs no flux model.*
+
+The errors at x<sub>L</sub> > 0.9 are large because the exponential in s has ten times fewer events there, and most of the reconstructed ones then come from lower x<sub>L</sub>.
 
 All bins with values and errors: <a href="/meson-structure/analysis/structure-functions/k_lambda_f2.csv" target="_self" download>k_lambda_f2.csv</a>.
 
 ## Limits of this study
 
-- One million simulated events per energy leave 490–1760 effective events in the F<sub>2</sub><sup>K</sup> bins. The reach at Q² > 30 GeV² and x<sub>K</sub> > 0.6 is limited by the simulated sample; the expected data reach further.
-- The correction for the detector is averaged over −t. Its dependence on the flux model, up to 50 % in one bin at 9×275 GeV, is the largest experimental uncertainty.
+- Bins at Q² > 100 GeV² and at the edges in x<sub>K</sub> rest on 30–100 effective simulated events.
+- Outside the measured region only one million generated events are simulated. Events that migrate in from there have ten times the weight of the others.
+- The adjustment of the flux was tested with six models. A flux with a structure in x<sub>L</sub> or t that a second-order polynomial cannot follow would leave a larger error.
 - The flux of the generator is lower than the fitted ones at large x<sub>L</sub>. Reweighting corrects the mean and increases the statistical error of the simulation.
 - The sample contains p → Λ K⁺ only. Λ from Σ⁰ decay, from fragmentation and from K* exchange must be subtracted or fitted in data.
 - Machine background is not included. It will be studied with the time-frame samples of the same campaign.
@@ -241,6 +274,10 @@ python analysis/run.py run-all -c analysis/analysis-2027-01-k-lambda.yaml --mode
 
 ```bash
 python analysis/structure-functions/runner.py --summary --channel k_lambda --outdir OUTPUT/structure-functions
+```
+
+```bash
+python analysis/structure-functions/flux_adjustment.py EXTRACT_DIR RESULTS_DIR SKIM_DIR
 ```
 
 ## References

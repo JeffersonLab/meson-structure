@@ -2,7 +2,7 @@
 
 Tagged deep inelastic scattering on the meson cloud of the proton, two channels: a leading Λ (kaon) and a leading neutron (pion).
 
-> Production of the 100 000-event samples is complete (2026-12-24). The K-Λ signal sample without background has 1 million events per energy (2026-12-25); more are in production, see [Larger K-Λ sample](#larger-k-λ-sample).
+> Production of the 100 000-event samples is complete (2026-12-24). The K-Λ signal sample without background has 1 million events per energy, and in the measured region x<sub>L</sub> > 0.5 all 10 million generated events are simulated (2026-12-25), see [Larger K-Λ sample](#larger-k-λ-sample).
 
 ## Overview
 
@@ -53,9 +53,9 @@ Few of the K-Λ events pass the selection of the structure-function analysis, so
 | step | events per energy | folder | state |
 | --- | --- | --- | --- |
 | complete sample | generated events 100 001 – 1 000 000 | `signal-ext` | complete |
-| measured region, x<sub>L</sub> > 0.7 | selected from the generated events 1 000 001 – 10 000 000 | `signal-10m` | in production |
-| measured region, 0.5 < x<sub>L</sub> < 0.7 | same | `signal-10m` | next |
-| all remaining events | same | `signal-10m` | last |
+| measured region, x<sub>L</sub> > 0.7 | selected from the generated events 1 000 001 – 10 000 000 | `signal-10m` | complete |
+| measured region, 0.5 < x<sub>L</sub> < 0.7 | same | `signal-10m` | complete |
+| all remaining events | same | `signal-10m` | not started |
 
 The measured region is Q² > 3 GeV², 0.05 < y < 0.95 and −t < 0.9 GeV², simulated with a small margin around these cuts.
 
