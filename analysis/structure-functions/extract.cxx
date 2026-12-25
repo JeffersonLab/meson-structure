@@ -3,6 +3,7 @@
 //
 // Two halves of the sample (even and odd generator files) stay separate: corrections come from one, pseudo-data from the other.
 // Physics models enter as variations of the event weight (RDataFrame Vary), so all of them share the same events.
+#include "strata.hxx"
 #include "models.hxx"
 #include "sullivan.hxx"
 #include <ROOT/RDFHelpers.hxx>
@@ -15,6 +16,7 @@
 #include <TVectorD.h>
 #include <iostream>
 #include <memory>
+#include <set>
 using namespace sullivan;
 using Vd = Vec<double>;
 
@@ -102,7 +104,19 @@ int main(int argc, char **argv) {
 
   ROOT::RDataFrame source("events", files);
   const double nEvents = *source.Count();
-  const double toNb = 1e7 / nEvents;      // event weights add up to the cross section over the 10M generated events
+  // Event weights add up to the cross section over the 10M generated events. Each region of strata.hxx has its own
+  // number of covered events; with complete source files only, all three are the number of rows.
+  auto uniform = source.Filter([](int file) { return strata::regionOfFile(file / 10) == 0; }, {"file"}).Count();
+  auto rows = source.Histo1D<int>({"files", "", 700000, -0.5, 699999.5}, "file");      // 10 * file number + part
+  std::set<int> parts;
+  for (int b = 1; b <= rows->GetNbinsX(); ++b)
+    if (rows->GetBinContent(b) > 0) parts.insert(b - 1);
+  if (!kaon && *uniform != nEvents) throw std::runtime_error("selected files exist for k_lambda only");
+  const auto covered = strata::covered(energy, *uniform, parts);
+  auto toNb = [covered](int file, const Kinematics &t) {
+    const int own = strata::regionOfFile(file / 10);
+    return 1e7 / covered.at(own ? own : strata::region(t));
+  };
 
   auto truth = [](double x, double q, double y, double z, double t, double m) {
     Kinematics k;
@@ -112,7 +126,7 @@ int main(int argc, char **argv) {
   auto base = ROOT::RDF::RNode(source)
     .Define("half", [](int file) { return (file / 10) % 2; }, {"file"})
     .Define("T", truth, {"tru_xB", "tru_Q2", "tru_y", "tru_xL", "tru_mt", "tru_xM"})
-    .Define("nb", [toNb](double w) { return w * toNb; }, {"w"});
+    .Define("nb", [toNb](double w, int file, const Kinematics &t) { return w * toNb(file, t); }, {"w", "file", "T"});
 
   // ---- energy response of the calorimetric candidates from half 0: mean E_reco/E_true against E_true
   const double eTop = std::stod(energy.substr(energy.find('x') + 1)) * 1.05;
@@ -246,6 +260,7 @@ int main(int argc, char **argv) {
   const double cuts[] = {yLow, yHigh, bins.tMax, bins.xLowOPE, nEvents};
   writeEdges("cuts", std::vector<double>(cuts, cuts + 5));
   std::cout << "EXTRACT " << argv[1] << " " << energy << ": " << nEvents << " events; selected n/npi0 " << kinds->GetBinContent(2) << ", p pi- " << kinds->GetBinContent(3) << std::endl;
+  std::cout << "  covered generated events: x_L > 0.7 " << covered.at(1) << ", 0.5-0.7 " << covered.at(2) << ", rest " << covered.at(3) << "\n";
   // for the comparison with theory/models.py
   for (const auto &[name, f] : fluxes) std::cout << "  flux(0.8, 0.3) " << name << " " << f(0.8, 0.3) << "\n";
   std::cout << "  F2 " << main_ << "(0.1, 10) " << (*f2.at(main_))(0.1, 10) << "\n";
