@@ -17,6 +17,9 @@ COLOR = {"5x41": "#0072B2", "9x100": "#009E73", "9x130": "#D55E00", "9x275": "#7
 MARK = {"5x41": 20, "9x100": 21, "9x130": 22, "9x275": 23}
 col = lambda h: ROOT.TColor.GetColor(h)
 B, M = ("#Lambda", "K") if KAON else ("n", "#pi")
+# model dependence of the correction: with the adjusted flux where flux_adjustment.py was run, its fit error included
+def model(b): return np.hypot(b["model_adjusted"], b["fit_error"]) if "model_adjusted" in b else np.asarray(b["model"])
+SKIP = ("summary", "halves", "shift_")      # entries of a bin table that are not one number per bin
 name_e = lambda e: e.replace("x", " #times ") + " GeV"
 S = ROOT.gStyle; S.SetOptStat(0); S.SetPadTickX(1); S.SetPadTickY(1); S.SetLegendBorderSize(0); S.SetEndErrorSize(0); S.SetLineWidth(2)
 for a in "xyz": S.SetLabelFont(42, a); S.SetTitleFont(42, a); S.SetLabelSize(.045, a); S.SetTitleSize(.05, a)
@@ -101,7 +104,7 @@ for i, (h, lab, x0, x1) in enumerate((("xL", "x_{L} (reco - true)", -.3, .3), ("
     for e in E:
         for kind in ((2, 1) if KAON else (1,)):
             p = files[e].Get(f"res_{h}").ProjectionX(f"p{e}{h}{kind}", kind + 1, kind + 1); p.SetDirectory(0); KEEP.append(p)
-            if p.Integral() < 60 or (KAON and kind == 1 and e != "9x275"): continue
+            if p.GetEffectiveEntries() < 60 or (KAON and kind == 1 and e != "9x275"): continue
             if KAON: p.Rebin(4)
             p.Scale(1 / p.Integral() / p.GetBinWidth(1)); p.SetLineColor(col(COLOR[e])); p.SetLineWidth(3); p.SetLineStyle(1 if kind == 2 or not KAON else 7); hs.append((p, e, kind))
     frame(pad, x0, 0, x1, 1.35 * max(p.GetMaximum() for p, *_ in hs) if hs else 1, f";{lab};normalised", l=.16); [p.Draw("HIST SAME") for p, *_ in hs]
@@ -121,7 +124,7 @@ save(c, "purity")
 # --- closure
 c = canvas(1800, 1000, 2, 2)
 for i, e in enumerate(E):
-    b = {k: np.array(v) for k, v in R["energies"][e]["bins"]["meson"].items() if not k.startswith("summary")}; ed = R["energies"][e]["edges"]; nq = len(ed["Q2"]) - 1
+    b = {k: np.array(v) for k, v in R["energies"][e]["bins"]["meson"].items() if not k.startswith(SKIP)}; ed = R["energies"][e]["edges"]; nq = len(ed["Q2"]) - 1
     u = np.where((b["use"] > 0) & (b["closure_same"] > 0))[0]; n = max(len(u), 1); p = c.cd(i + 1)
     h = frame(p, -.5, .0, n - .5, 2.4, f"{name_e(e)};bin (x_{{{M}}} rises to the right, Q^{{2}} inside each x_{{{M}}});F_{{2}}^{{{M}}} extracted / input", l=.1); h.GetXaxis().SetNdivisions(0); h.GetYaxis().SetTitleOffset(.85)
     l = ROOT.TLine(-.5, 1, n - .5, 1); l.SetLineStyle(2); l.Draw(); KEEP.append(l); X = np.arange(len(u))
@@ -129,6 +132,16 @@ for i, e in enumerate(E):
     if i == 0: legend(.13, .74, .95, .89, [(a, "Correction from the same model", "pe"), (g, "Correction from the generator's model", "pe")], .045)
     if not len(u): text(.5, .5, "No bin with 30 effective events", .05, 22)
 save(c, "closure")
+
+# --- model dependence of the correction, before and after the adjustment of the flux
+if "model_adjusted" in R["energies"][E[0]]["bins"]["meson"]:
+    c = canvas(1800, 1000, 2, 2)
+    for i, e in enumerate(E):
+        b = R["energies"][e]["bins"]["meson"]; u = np.where(np.array(b["use"]) > 0)[0]; n = len(u); X = np.arange(n); v0, v1 = (100 * np.array(b[k])[u] for k in ("model", "model_adjusted"))
+        h = frame(c.cd(i + 1), -.5, .4, n - .5, 1500, f"{name_e(e)};bin (x_{{K}} rises to the right, Q^{{2}} inside each x_{{K}});largest change of the correction (%)", logy=True, l=.1); h.GetXaxis().SetNdivisions(0); h.GetYaxis().SetTitleOffset(.85)
+        a, g = graph(X, v0, color="#D55E00", marker=24, size=1.8), graph(X, v1, color="#0072B2", marker=20, size=1.8)
+        if i == 0: legend(.13, .74, .95, .89, [(a, "Nominal flux in the simulation", "p"), (g, "Flux adjusted to the measured x_{L} and -t", "p")], .045)
+    save(c, "model_dependence")
 
 # --- projected F2 of the meson
 ed = R["energies"][E[0]]["edges"]; nq = len(ed["Q2"]) - 1; ncol = 3 if nq > 4 else 2
@@ -138,11 +151,11 @@ for j in range(nq):
     frame(p, .0015, 0, 1, .85 if q < 100 else .65, f"{q0:g} < Q^{{2}} < {q1:g} GeV^{{2}};x_{{{M}}};F_{{2}}^{{{M}}}", logx=True)
     v, er = T(xx, q), T(xx, q, 1); G["b"] = band(xx, v - er, v + er, "#7f7f7f"); G["c"] = graph(xx, table(csm)(xx, q), color="#000000", opt="L", line=7, width=3); G["g"] = graph(xx, table("generator")(xx, q), color="#7f7f7f", opt="L", line=2, width=3)
     for i, e in enumerate(E):
-        b = {k: np.array(w) for k, w in R["energies"][e]["bins"]["meson"].items() if not k.startswith("summary")}; xm = ed["XM"]
+        b = {k: np.array(w) for k, w in R["energies"][e]["bins"]["meson"].items() if not k.startswith(SKIP)}; xm = ed["XM"]
         k = [a * nq + j for a in range(len(xm) - 1) if b["use"][a * nq + j] > 0]; x0 = np.array([np.sqrt(xm[a // nq] * xm[a // nq + 1]) for a in k]) * 1.07**(i - 1.5)
         # bin-centre correction: the bin average times F2(centre) / F2(average) of the same model, i.e. the model at the centre
         y = T(np.array([np.sqrt(xm[a // nq] * xm[a // nq + 1]) for a in k]), q) if len(k) else np.zeros(0)
-        stat = 1 / np.sqrt(np.maximum(b["counts_per_fb"][k] * 10, 1)); tot = np.sqrt(stat**2 + R["systematic"]**2 + b["model"][k]**2)
+        stat = 1 / np.sqrt(np.maximum(b["counts_per_fb"][k] * 10, 1)); tot = np.sqrt(stat**2 + R["systematic"]**2 + model(b)[k]**2)
         G[e] = graph(x0, y, y * tot, color=COLOR[e], marker=MARK[e], size=1.5)
     if not any((np.array(R["energies"][e]["bins"]["meson"]["use"])[j::nq] > 0).any() for e in E): text(.94, .84 if j != 1 else .54, "simulated sample too small", .042, 32)
     if j == 0: legend(.42, .66, .96, .89, [(G["b"], "JAM 2025 #pm 1#sigma", "f"), (G["c"], "Continuum Schwinger", "l"), (G["g"], "Generator", "l")], .042)
@@ -157,7 +170,7 @@ def tagged_model(z0, z1, xv, q):
     return np.mean([one(a) for a in zz])
 c = canvas(1800, 1000, 2, 2)
 for i, e in enumerate(E):
-    ed, b = R["energies"][e]["edges"], {k: np.array(v) for k, v in R["energies"][e]["bins"]["tagged"].items() if not k.startswith("summary")}
+    ed, b = R["energies"][e]["edges"], {k: np.array(v) for k, v in R["energies"][e]["bins"]["tagged"].items() if not k.startswith(SKIP)}
     nx, nq, nl = (len(ed[k]) - 1 for k in ("X", "Q2", "XL")); u = b["use"].reshape(nl, nx, nq); score = u.sum(0)
     best = [np.unravel_index(k, score.shape) for k in np.argsort(-score, axis=None, kind="stable")]; seen, picks = set(), []
     for (ix, iq) in best:
@@ -168,7 +181,7 @@ for i, e in enumerate(E):
     for n, (ix, iq) in enumerate(picks):
         k = np.arange(nl) * nx * nq + ix * nq + iq; k = k[b["use"][k] > 0]; zc = np.array([(ed["XL"][a // (nx * nq)] + ed["XL"][a // (nx * nq) + 1]) / 2 for a in k]) + .008 * (n - 1)
         st = 1 / np.sqrt(np.maximum(b["counts_per_fb"][k] * 10, 1)); y = Y[ix, iq][k // (nx * nq)]
-        it.append((graph(zc, y, y * np.sqrt(st**2 + R["systematic"]**2 + b["model"][k]**2), color=("#0072B2", "#D55E00", "#009E73")[n], marker=(20, 21, 22)[n]), f"{ed['X'][ix]:g} < x < {ed['X'][ix + 1]:g}, {ed['Q2'][iq]:g} < Q^{{2}} < {ed['Q2'][iq + 1]:g} GeV^{{2}}", "p"))
+        it.append((graph(zc, y, y * np.sqrt(st**2 + R["systematic"]**2 + model(b)[k]**2), color=("#0072B2", "#D55E00", "#009E73")[n], marker=(20, 21, 22)[n]), f"{ed['X'][ix]:g} < x < {ed['X'][ix + 1]:g}, {ed['Q2'][iq]:g} < Q^{{2}} < {ed['Q2'][iq + 1]:g} GeV^{{2}}", "p"))
     if it: legend(.16, .90 - .06 * len(it), .80, .90, it, .042)
     else: text(.5, .5, "Fewer than two x_{L} bins with 30 effective events", .045, 22)
 save(c, "f2_tagged")

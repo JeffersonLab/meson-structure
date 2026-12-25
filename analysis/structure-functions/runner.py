@@ -5,6 +5,7 @@
     python runner.py --summary --channel pi_n --outdir OUT/structure-functions       # after all energies
 
 Large samples: skim in chunks with skim.slurm.sh and pass --skims 'DIR/*.root' in place of --reco-dir.
+With --summary, --skims 'DIR1 DIR2' (skims in DIR/<energy>/*.root) adds the correction with the adjusted flux for k_lambda.
 """
 import argparse, glob, os, shutil, subprocess, sys, tempfile
 from pathlib import Path
@@ -36,6 +37,8 @@ def main():
         for f in a.outdir.glob(f"*/{a.channel}_*.root"):
             if f.parent != extracts: shutil.copy(f, extracts / f.name)
         run(sys.executable, here / "results.py", a.channel, extracts, a.outdir / "results")
+        if a.channel == "k_lambda" and a.skims:
+            run(sys.executable, here / "flux_adjustment.py", extracts, a.outdir / "results", *a.skims.split())
         run(sys.executable, here / "figures.py", a.channel, extracts, a.outdir / "results", a.outdir / "figures")
         return
     with tempfile.TemporaryDirectory(dir=a.outdir) as tmp:   # farm nodes do not execute programs from /tmp

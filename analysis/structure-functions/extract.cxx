@@ -216,19 +216,25 @@ int main(int argc, char **argv) {
   one.push_back(inside.Filter([](int k) { return k > 0; }, {"kind"}).Histo1D<double, double>({"t_gen_found", ";-t (GeV^{2})", 45, 0, 0.9}, "tt", "weight"));
   one.push_back(seen.Histo1D<double, double>({"t_rec", ";-t (GeV^{2})", 50, -0.1, 0.9}, "tr", "weight"));
 
-  // resolution of matched candidates, unweighted, by candidate kind
+  // resolution of matched candidates by candidate kind; kaon: weight of the nominal model, because the sample has more
+  // events of some regions (strata.hxx); pion: unweighted
+  auto resolutionWeight = [=](double w, const Kinematics &t) {
+    if (!kaon) return 1.;
+    const double g = generatorFlux(t.xL, t.mt) * (*generatorF2)(t.xM, t.Q2);
+    return g > 0 && t.xM < 0.95 ? w * model[0].first(t.xL, t.mt) * (*model[0].second)(t.xM, t.Q2) / g : 0.;
+  };
   std::vector<ROOT::RDF::RResultPtr<TH2D>> resolution;
-  auto matched = df.Filter([](const Selected &s, const Kinematics &t) { return s.kind > 0 && t.Q2 > 3 && t.y > yLow && t.y < yHigh; }, {"R", "T"})
+  auto matched = df.Define("resolutionWeight", resolutionWeight, {"nb", "T"}).Filter([](const Selected &s, const Kinematics &t) { return s.kind > 0 && t.Q2 > 3 && t.y > yLow && t.y < yHigh; }, {"R", "T"})
     .Define("dxL", [](const Selected &s, const Kinematics &t) { return s.k.xL - t.xL; }, {"R", "T"})
     .Define("dt", [](const Selected &s, const Kinematics &t) { return s.k.mt - t.mt; }, {"R", "T"})
     .Define("rx", [](const Selected &s, const Kinematics &t) { return s.k.xB / t.xB; }, {"R", "T"})
     .Define("rQ2", [](const Selected &s, const Kinematics &t) { return s.k.Q2 / t.Q2; }, {"R", "T"})
     .Define("rxM", [](const Selected &s, const Kinematics &t) { return s.k.xM / t.xM; }, {"R", "T"});
-  resolution.push_back(matched.Histo2D<double, int>({"res_xL", ";x_{L} reco - true", 200, -0.4, 0.4, 3, -0.5, 2.5}, "dxL", "kind"));
-  resolution.push_back(matched.Histo2D<double, int>({"res_t", ";-t reco - true (GeV^{2})", 200, -0.5, 0.5, 3, -0.5, 2.5}, "dt", "kind"));
-  resolution.push_back(matched.Histo2D<double, int>({"res_x", ";x reco / true", 200, 0, 2, 3, -0.5, 2.5}, "rx", "kind"));
-  resolution.push_back(matched.Histo2D<double, int>({"res_Q2", ";Q^{2} reco / true", 200, 0, 2, 3, -0.5, 2.5}, "rQ2", "kind"));
-  resolution.push_back(matched.Histo2D<double, int>({"res_xM", ";x_{M} reco / true", 200, 0, 3, 3, -0.5, 2.5}, "rxM", "kind"));
+  resolution.push_back(matched.Histo2D<double, int, double>({"res_xL", ";x_{L} reco - true", 200, -0.4, 0.4, 3, -0.5, 2.5}, "dxL", "kind", "resolutionWeight"));
+  resolution.push_back(matched.Histo2D<double, int, double>({"res_t", ";-t reco - true (GeV^{2})", 200, -0.5, 0.5, 3, -0.5, 2.5}, "dt", "kind", "resolutionWeight"));
+  resolution.push_back(matched.Histo2D<double, int, double>({"res_x", ";x reco / true", 200, 0, 2, 3, -0.5, 2.5}, "rx", "kind", "resolutionWeight"));
+  resolution.push_back(matched.Histo2D<double, int, double>({"res_Q2", ";Q^{2} reco / true", 200, 0, 2, 3, -0.5, 2.5}, "rQ2", "kind", "resolutionWeight"));
+  resolution.push_back(matched.Histo2D<double, int, double>({"res_xM", ";x_{M} reco / true", 200, 0, 3, 3, -0.5, 2.5}, "rxM", "kind", "resolutionWeight"));
   auto kinds = df.Histo1D<int>({"kinds", ";0 none, 1 calorimetric, 2 p#pi^{-}", 3, -0.5, 2.5}, "kind");
 
   // ---- write: the generator model at the top level, each physics model in its own directory
