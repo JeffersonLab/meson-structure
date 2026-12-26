@@ -87,16 +87,21 @@ PAGES = [
          [Section("Distributions")]),
     Page("mcpart-lambda", "Λ decays in the simulation", "csv_mcpart_lambda",
          "Λ kinematics, decay channels and decay points from the Geant4 particle record "
-         "(`mcpart_lambda` CSV table). Script: `analysis/csv_mcpart_lambda`.",
+         "(`mcpart_lambda` CSV table). Every Λ of the record is plotted: the generated one of each event "
+         "(`lam_is_first` = 1) and the secondary Λ made in the detector material, most of them below 10 GeV. "
+         "Script: `analysis/csv_mcpart_lambda`.",
          [Section("Distributions")]),
     Page("acceptance", "Acceptance of the Λ decay products", "acceptance",
          "Where the proton and the π⁻ of Λ → p π⁻ leave hits, from the `acceptance_ppim*` CSV tables. "
-         "Script: `analysis/acceptance`.",
+         "The decays of secondary Λ made in the detector material are included (`lam_is_first` = 0 in "
+         "`acceptance_ppim`). Script: `analysis/acceptance`.",
          [Section("Hits per detector", "plot_detector_acceptance"),
           Section("Proton hit positions", "plot_proton_hits"), Section("π⁻ hit positions", "plot_pion_hits")]),
     Page("acceptance-detectors", "Decay products by detector", "antonio_scripts",
          "Proton and π⁻ kinematics for the decay products seen in B0, the Roman Pots and LFHCAL, the decay "
-         "vertex position, and reconstructed against true DIS variables. Script: `analysis/antonio_scripts`.",
+         "vertex position, and reconstructed against true DIS variables. "
+         "The decays of secondary Λ made in the detector material are included (`lam_is_first` = 0 in "
+         "`acceptance_ppim`). Script: `analysis/antonio_scripts`.",
          [Section("Proton", "prot"), Section("π⁻", "pimin"), Section("Decay vertex", "vertex"),
           Section("Reconstructed against true DIS variables", "compare_reco")]),
     Page("reco-dis-all", "Reconstructed DIS table, every column", "csv_reco_dis_analysis",

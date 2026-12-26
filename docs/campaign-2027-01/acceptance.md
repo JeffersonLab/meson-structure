@@ -11,7 +11,7 @@ const sources = {
 
 Campaign [2027-01](./campaign-2027-01.md), signal sample (tagged Λ, no background), 100 000 events per beam energy.
 
-Where the proton and the π⁻ of Λ → p π⁻ leave hits, from the `acceptance_ppim*` CSV tables. Script: `analysis/acceptance`.
+Where the proton and the π⁻ of Λ → p π⁻ leave hits, from the `acceptance_ppim*` CSV tables. The decays of secondary Λ made in the detector material are included (`lam_is_first` = 0 in `acceptance_ppim`). Script: `analysis/acceptance`.
 
 > The plots count events. The generator weights are not applied: with them the mean Q² at 9×100 GeV is 6.2 instead of 7.6 GeV².
 

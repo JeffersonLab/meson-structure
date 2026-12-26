@@ -11,7 +11,7 @@ const sources = {
 
 Campaign [2027-01](./campaign-2027-01.md), signal sample (tagged Λ, no background), 100 000 events per beam energy.
 
-Proton and π⁻ kinematics for the decay products seen in B0, the Roman Pots and LFHCAL, the decay vertex position, and reconstructed against true DIS variables. Script: `analysis/antonio_scripts`.
+Proton and π⁻ kinematics for the decay products seen in B0, the Roman Pots and LFHCAL, the decay vertex position, and reconstructed against true DIS variables. The decays of secondary Λ made in the detector material are included (`lam_is_first` = 0 in `acceptance_ppim`). Script: `analysis/antonio_scripts`.
 
 > The plots count events. The generator weights are not applied: with them the mean Q² at 9×100 GeV is 6.2 instead of 7.6 GeV².
 

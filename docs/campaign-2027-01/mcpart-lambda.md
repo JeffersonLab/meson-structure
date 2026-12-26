@@ -11,7 +11,7 @@ const sources = {
 
 Campaign [2027-01](./campaign-2027-01.md), signal sample (tagged Λ, no background), 100 000 events per beam energy.
 
-Λ kinematics, decay channels and decay points from the Geant4 particle record (`mcpart_lambda` CSV table). Script: `analysis/csv_mcpart_lambda`.
+Λ kinematics, decay channels and decay points from the Geant4 particle record (`mcpart_lambda` CSV table). Every Λ of the record is plotted: the generated one of each event (`lam_is_first` = 1) and the secondary Λ made in the detector material, most of them below 10 GeV. Script: `analysis/csv_mcpart_lambda`.
 
 > The plots count events. The generator weights are not applied: with them the mean Q² at 9×100 GeV is 6.2 instead of 7.6 GeV².
 
