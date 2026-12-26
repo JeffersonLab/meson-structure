@@ -3,6 +3,7 @@
 All user-adjustable analysis settings are defined here.
 """
 from __future__ import annotations
+import os
 import numpy as np
 
 # Input ROOT files are provided through CLI; no user-specific absolute paths.
@@ -22,7 +23,7 @@ XB_EDGES = np.geomspace(1e-4, 1., 25)
 # Incident proton in the ePIC laboratory frame (same frame as EICrecon ROOT).
 # The magnitude is 25 mrad; verify the SIGN from your geometry / MC truth.
 # Set -25.0 if the hadron beam points toward negative x.
-PROTON_E = 275.0
+PROTON_E = float(os.environ.get('PROTON_ENERGY', 275.0))  # GeV; environment variable for the other beam energies
 PROTON_MASS = 0.9382720813
 PROTON_CROSSING_ANGLE_MRAD = -25.0
 PROTON_CROSSING_PLANE = 'xz'

@@ -63,7 +63,7 @@ export default defineConfig({
             {
                 text: 'Campaign 2027-01',
                 link: '/campaign-2027-01/campaign-2027-01',
-                collapsed: true,
+                collapsed: false,
                 items: [
                     { text: 'Campaign page', link: '/campaign-2027-01/campaign-2027-01' },
                     { text: 'Generator kinematics', link: '/campaign-2027-01/eg-kinematics' },
@@ -78,11 +78,13 @@ export default defineConfig({
                     { text: 'Scattered electron', link: '/campaign-2027-01/scattered-electron' },
                     { text: '−t from the Λ', link: '/campaign-2027-01/t-analysis' },
                     { text: 'Beam direction and −t', link: '/campaign-2027-01/beam-t-error' },
+                    { text: 'Λ → n π⁰ candidates', link: '/campaign-2027-01/zdc-lambda' },
                     { text: 'π-n: generator DIS variables', link: '/campaign-2027-01/pi-n-mc-dis' },
                     { text: 'π-n: reco DIS, every column', link: '/campaign-2027-01/pi-n-reco-dis-all' },
                     { text: 'π-n: reco DIS, 1D', link: '/campaign-2027-01/pi-n-reco-dis-1d' },
                     { text: 'π-n: reco against true, 2D', link: '/campaign-2027-01/pi-n-reco-dis-2d' },
                     { text: 'π-n: scattered electron', link: '/campaign-2027-01/pi-n-scattered-electron' },
+                    { text: 'π-n: neutron candidates', link: '/campaign-2027-01/zdc-neutron' },
                 ]
             },
             {
@@ -90,7 +92,7 @@ export default defineConfig({
                 // reachable via the Campaigns page (/campaigns).
                 text: 'Campaign 2026-12',
                 link: '/campaign-2026-12/campaign-2026-12',
-                collapsed: false,
+                collapsed: true,
                 items: [
                     { text: 'Campaign page', link: '/campaign-2026-12/campaign-2026-12' },
                     { text: 'Generator kinematics', link: '/campaign-2026-12/eg-kinematics' },

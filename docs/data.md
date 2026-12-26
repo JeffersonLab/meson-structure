@@ -1,10 +1,61 @@
 # Data
-*(last update of December 2026 — [campaign 2026-12](https://jeffersonlab.github.io/meson-structure/campaign-2026-12/campaign-2026-12.html))*
+*(last update of 26 December 2026 — [campaign 2027-01](./campaign-2027-01/campaign-2027-01.md))*
 
-## Latest campaign (2026-12)
+## Latest campaign (2027-01)
+
+Campaign [2027-01](./campaign-2027-01/campaign-2027-01.md) has two channels, the tagged Λ (`k_lambda`, kaon) and the tagged
+neutron (`pi_n`, pion), from generator v2.0.0. Each channel has 100 000 events per beam energy in three samples, taken through
+EICrecon and the CSV conversion, and a larger signal sample at four energies:
+
+| sample | content | events per channel and energy | energies |
+| --- | --- | ---: | --- |
+| signal | signal events alone through Geant4, no background | 100 000 | 5x41, 9x100, 10x100, 9x130, 9x275, 18x275 |
+| 200 ns frames | 20 bunch crossings, the signal in crossing 1, machine background | 100 000 | all but 5x41 |
+| 2 µs frames | the signal on a random filled crossing, same background | 100 000 | all but 5x41 |
+| larger signal sample | the next 900 000 signal events, no background, no CSV | 900 000 | 5x41, 9x100, 9x130, 9x275 |
+
+> The events have weights. Every distribution needs them: `event_index.event_weight` in the CSV tables, `EventHeader.weight` in the
+> ROOT files, the frame parameter `EventWeights` in time frames. See [Event weights](./campaign-2027-01/campaign-2027-01.md#event-weights).
+
+On JLab ifarm, `<channel>` is `k_lambda` or `pi_n`, `<E>` the beam energy:
+
+```bash
+/work/eic3/users/romanov/meson-structure-2027-01
+  afterburner/<channel>/<E>/      # all 10 million generated events, 1000 per file, crossing angle and beam effects
+  dd4hep/<channel>/<E>/           # signal, Geant4: 200 files x 500 events (*.edm4hep.root)
+  dd4hep-tfb200ns/<channel>/<E>/  # 200 ns frames: 200 files x 500 frames
+  dd4hep-tfb2us/<channel>/<E>/    # 2 us frames: 200 files x 500 frames
+  reco/<channel>/<E>/ reco-tfb200ns/<channel>/<E>/ reco-tfb2us/<channel>/<E>/    # EICrecon output (*.edm4eic.root)
+  csv-reco/<channel>/<E>/ csv-tfb200ns/<channel>/<E>/ csv-tfb2us/<channel>/<E>/  # CSV tables, <stem>.<table>.csv.zip
+  signal-ext/dd4hep/<channel>/<E>/  signal-ext/reco/<channel>/<E>/   # larger signal sample: 1800 files x 500 events
+```
+
+Sizes of the 100 000-event samples in GB, K-Λ / π-n:
+
+| Energy | `dd4hep` | `reco` | `csv-reco` | `dd4hep-tfb200ns` | `reco-tfb200ns` | `csv-tfb200ns` | `dd4hep-tfb2us` | `reco-tfb2us` | `csv-tfb2us` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 5x41 | 31 / 30 | 38 / 39 | 14 / 14 | — | — | — | — | — | — |
+| 9x100 | 81 / 72 | 76 / 69 | 53 / 45 | 133 / 124 | 128 / 121 | 136 / 127 | 556 / 548 | 550 / 543 | 339 / 357 |
+| 10x100 | 85 / 76 | 79 / 71 | 55 / 48 | 137 / 128 | 131 / 123 | 128 / 125 | 561 / 552 | 553 / 546 | 354 / 352 |
+| 9x130 | 88 / 78 | 82 / 73 | 58 / 48 | 140 / 129 | 133 / 124 | 122 / 116 | 563 / 554 | 553 / 544 | 250 / 243 |
+| 9x275 | 73 / 74 | 68 / 62 | 44 / 37 | 126 / 127 | 122 / 117 | 144 / 151 | 561 / 561 | 561 / 556 | 597 / 611 |
+| 18x275 | 110 / 111 | 89 / 84 | 66 / 58 | 112 / 113 | 93 / 87 | 79 / 73 | 135 / 135 | 120 / 116 | 84 / 114 |
+
+Sizes of the larger signal sample in TB, K-Λ / π-n:
+
+| Energy | `signal-ext/dd4hep` | `signal-ext/reco` |
+| --- | ---: | ---: |
+| 5x41 | 0.26 / 0.25 | 0.33 / 0.32 |
+| 9x100 | 0.34 / 0.33 | 0.30 / 0.30 |
+| 9x130 | 0.36 / 0.36 | 0.30 / 0.31 |
+| 9x275 | 0.36 / 0.44 | 0.31 / 0.34 |
+
+CSV tables per file: K-Λ has the 19 tables of campaign 2026-12, π-n the 8 tables that need no Λ. The 2 µs frames have no `mc_particles` table.
+
+## Campaign 2026-12
 
 Campaign [2026-12](https://jeffersonlab.github.io/meson-structure/campaign-2026-12/campaign-2026-12.html)
-is the current data set: 100 000 K⁺Λ events per energy (5x41, 9x100, 9x130,
+has 100 000 K⁺Λ events per energy (5x41, 9x100, 9x130,
 9x275), each in three samples, all taken through EICrecon and the CSV
 conversion:
 

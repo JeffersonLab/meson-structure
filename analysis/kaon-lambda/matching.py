@@ -125,6 +125,8 @@ def _association_truth(root_path, out, n_events, sample_label='mixed'):
                     all_refs=list(zip(cid,idx))
                     return [all_refs[int(lo):int(hi)] for lo,hi in zip(b,e)]
                 lam_daughters=refs(lam,'particles')
+                if not lam_daughters:  # no candidate: nothing to classify
+                    continue
                 lam_pdg=arr(f'{lam}/{lam}.PDG')
                 mc_pdg=arr('MCParticles/MCParticles.PDG')
                 mc_status=arr('MCParticles/MCParticles.generatorStatus')

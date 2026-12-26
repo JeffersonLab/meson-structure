@@ -7,7 +7,7 @@ import numpy as np
 import awkward as ak
 import uproot
 from tqdm.auto import tqdm
-from config import BEAM_MOM, CHUNK, CUTS, ELECTRON_BEAM_ENERGY_GEV, ELECTRON_COLLECTION_CANDIDATES, ELECTRON_MASS_GEV, NEUTRON_MASS, PROTON_ENERGY, PROTON_MASS, SCATTERED_ELECTRON_COLLECTION
+from config import BEAM_MOM, CHUNK, CUTS, ELECTRON_BEAM_ENERGY_GEV, ELECTRON_COLLECTION_CANDIDATES, ELECTRON_MASS_GEV, NEUTRON_MASS, PROTON_ENERGY, PROTON_MASS, SCATTERED_ELECTRON_COLLECTION, TRUTH_NEUTRON_STATUS
 from physics import vec_from_four
 from common.io import write_csv_rows
 
@@ -23,6 +23,10 @@ def resolved(tree, stem, field):
         if o in tree:
             return o
     return None
+
+def truth_kinematics_collection(tree):
+    """Collection with the truth x and Q2: from EICrecon 1.44 InclusiveKinematicsTruth is a subset collection, the values are in InclusiveKinematicsTruthBare."""
+    return next((name for name in ('InclusiveKinematicsTruth', 'InclusiveKinematicsTruthBare') if resolved(tree, name, 'x')), 'InclusiveKinematicsTruth')
 
 def wanted(tree, stem, fields):
     """Compute wanted for the analysis."""
@@ -75,7 +79,7 @@ def rows_from_chunk(arr, names, offset, object_type, only_neutron=False):
                 stat = int(status[j]) if status[j] is not None else -1
                 if only_neutron and code != 2112:
                     continue
-                if object_type == 'truth' and (not (code == 2112 and 0 <= stat < 1000)):
+                if object_type == 'truth' and (not (code == 2112 and stat == TRUTH_NEUTRON_STATUS)):
                     continue
                 e = float(ee[j]) if ee[j] is not None else np.nan
                 m = float(mm[j]) if mm[j] is not None else NEUTRON_MASS
@@ -156,7 +160,7 @@ def attach_invariant_masses(path, n, rows, *, truth=False, label='signal'):
     with uproot.open(path) as f:
         tree = f['events']
         n = min(n, int(tree.num_entries))
-        coll = 'InclusiveKinematicsTruth' if truth else None
+        coll = truth_kinematics_collection(tree) if truth else None
         if not truth:
             for name in ('InclusiveKinematicsElectron', 'InclusiveKinematicsESigma', 'InclusiveKinematicsDA', 'InclusiveKinematicsJB'):
                 if resolved(tree, name, 'x') and resolved(tree, name, 'Q2'):
@@ -233,8 +237,9 @@ def optional_truth_dis(path, nmax, out):
     with uproot.open(path) as f:
         t = f['events']
         n = min(t.num_entries, nmax) if nmax else t.num_entries
-        xx = resolved(t, 'InclusiveKinematicsTruth', 'x')
-        qq = resolved(t, 'InclusiveKinematicsTruth', 'Q2')
+        truth = truth_kinematics_collection(t)
+        xx = resolved(t, truth, 'x')
+        qq = resolved(t, truth, 'Q2')
         if not xx or not qq:
             return None
         xs = t[xx].array(entry_stop=n, library='ak')

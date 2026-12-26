@@ -121,7 +121,7 @@ for i, e in enumerate(E):
     p = c.cd(i + 1); p.SetLogx(); p.SetLogy(); p.SetMargin(.12, .13, .14, .09); h.SetMinimum(0); h.SetMaximum(1); h.GetYaxis().SetTitleOffset(1.05); h.Draw("COLZ")
     for k, v in enumerate(b["purity"]):         # at the centre of the cell on the logarithmic axes
         if b["neff"][k] >= (5 if KAON else 30) and v > 0:
-            (x0, x1), (y0, y1) = ed["XM"][k // nq:k // nq + 2], ed["Q2"][k % nq:k % nq + 2]; t = ROOT.TLatex(np.sqrt(x0 * x1), np.sqrt(y0 * y1), f"{v:.2f}"); t.SetTextFont(42); t.SetTextAlign(22); t.SetTextSize(.033 if KAON else .026); t.SetTextColor(ROOT.kBlack if v > .8 else ROOT.kWhite); t.Draw(); KEEP.append(t)
+            (x0, x1), (y0, y1) = ed["XM"][k // nq:k // nq + 2], ed["Q2"][k % nq:k % nq + 2]; t = ROOT.TLatex(np.sqrt(x0 * x1), np.sqrt(y0 * y1), f"{v:.2f}"); t.SetTextFont(42); t.SetTextAlign(22); t.SetTextSize(.033 if KAON else .026); t.SetTextAngle(90 if x1 / x0 < 1.6 else 0); t.SetTextColor(ROOT.kBlack if v > .8 else ROOT.kWhite); t.Draw(); KEEP.append(t)
 save(c, "purity")
 
 # --- closure
@@ -129,7 +129,7 @@ c = canvas(1800, 1000, 2, 2)
 for i, e in enumerate(E):
     b = {k: np.array(v) for k, v in R["energies"][e]["bins"]["meson"].items() if not k.startswith(SKIP)}; ed = R["energies"][e]["edges"]; nq = len(ed["Q2"]) - 1
     u = np.where((b["use"] > 0) & (b["closure_same"] > 0))[0]; n = max(len(u), 1); p = c.cd(i + 1)
-    h = frame(p, -.5, .0, n - .5, 2.4, f"{name_e(e)};bin (x_{{{M}}} rises to the right, Q^{{2}} inside each x_{{{M}}});F_{{2}}^{{{M}}} extracted / input", l=.1); h.GetXaxis().SetNdivisions(0); h.GetYaxis().SetTitleOffset(.85)
+    h = frame(p, -.5, .0, n - .5, 2.4, f"{name_e(e)};bin (x_{{{M}}} rises to the right, Q^{{2}} inside each x_{{{M}}});F_{{2}}^{{{M}}} extracted / input", l=.1); h.GetXaxis().SetNdivisions(0); h.GetYaxis().SetTitleOffset(.85); text(.97, .04, h.GetXaxis().GetTitle(), .045, 31); h.GetXaxis().SetTitle("")
     l = ROOT.TLine(-.5, 1, n - .5, 1); l.SetLineStyle(2); l.Draw(); KEEP.append(l); X = np.arange(len(u))
     a = graph(X - .12, b["closure_same"][u], b["closure_same_err"][u], color="#0072B2", marker=20); g = graph(X + .12, b["closure_generator"][u], b["closure_generator_err"][u], color="#D55E00", marker=24)
     if i == 0: legend(.13, .74, .95, .89, [(a, "Correction from the same model", "pe"), (g, "Correction from the generator's model", "pe")], .045)
@@ -141,7 +141,7 @@ if "model_adjusted" in R["energies"][E[0]]["bins"]["meson"]:
     c = canvas(1800, 1000, 2, 2)
     for i, e in enumerate(E):
         b = R["energies"][e]["bins"]["meson"]; u = np.where(np.array(b["use"]) > 0)[0]; n = len(u); X = np.arange(n); v0, v1 = (100 * np.array(b[k])[u] for k in ("model", "model_adjusted"))
-        h = frame(c.cd(i + 1), -.5, .4, n - .5, 1500, f"{name_e(e)};bin (x_{{K}} rises to the right, Q^{{2}} inside each x_{{K}});largest change of the correction (%)", logy=True, l=.1); h.GetXaxis().SetNdivisions(0); h.GetYaxis().SetTitleOffset(.85)
+        h = frame(c.cd(i + 1), -.5, .4, n - .5, 1500, f"{name_e(e)};bin (x_{{K}} rises to the right, Q^{{2}} inside each x_{{K}});largest change of the correction (%)", logy=True, l=.1); h.GetXaxis().SetNdivisions(0); h.GetYaxis().SetTitleOffset(.85); text(.97, .04, h.GetXaxis().GetTitle(), .045, 31); h.GetXaxis().SetTitle("")
         a, g = graph(X, v0, color="#D55E00", marker=24, size=1.8), graph(X, v1, color="#0072B2", marker=20, size=1.8)
         if i == 0: legend(.13, .74, .95, .89, [(a, "Nominal flux in the simulation", "p"), (g, "Flux adjusted to the measured x_{L} and -t", "p")], .045)
     save(c, "model_dependence")
@@ -185,6 +185,6 @@ for i, e in enumerate(E):
         k = np.arange(nl) * nx * nq + ix * nq + iq; k = k[b["use"][k] > 0]; zc = np.array([(ed["XL"][a // (nx * nq)] + ed["XL"][a // (nx * nq) + 1]) / 2 for a in k]) + .008 * (n - 1)
         st = 1 / np.sqrt(np.maximum(b["counts_per_fb"][k] * 10, 1)); y = Y[ix, iq][k // (nx * nq)]
         it.append((graph(zc, y, y * np.sqrt(st**2 + R["systematic"]**2 + model(b)[k]**2), color=("#0072B2", "#D55E00", "#009E73")[n], marker=(20, 21, 22)[n]), f"{ed['X'][ix]:g} < x < {ed['X'][ix + 1]:g}, {ed['Q2'][iq]:g} < Q^{{2}} < {ed['Q2'][iq + 1]:g} GeV^{{2}}", "p"))
-    if it: legend(.16, .90 - .06 * len(it), .80, .90, it, .042)
+    if it: legend(.16, .87 - .06 * len(it), .80, .87, it, .042)
     else: text(.5, .5, "Fewer than two x_{L} bins with 30 effective events", .045, 22)
 save(c, "f2_tagged")

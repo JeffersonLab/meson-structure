@@ -17,6 +17,9 @@ from matching import _association_truth, sampled_background_distributions
 from selection import (fit_lambda_mass, fit_pi0_mass, pass_core, pass_lambda_mass, pass_pi0, pass_t, pass_xl, plot_pstar_cutflow, unified_cut_study)
 
 
+MC_CHUNK_EVENTS = 250
+
+
 def progress_phase(name):
     """Compute progress phase for the analysis."""
     print(f"\n[PHASE] {name}", flush=True)
@@ -39,12 +42,12 @@ def analyze_reconstruction(file, out, max_events, background_file=None):
     import uproot
     import awkward as ak
 
-    def branch(tree, stem, field, n):
+    def branch(tree, stem, field, n, start=0):
         """Read an EDM4eIC collection field, accepting common ROOT branch layouts."""
         key = _resolve_branch(tree, stem, field)
-        return tree[key].array(entry_stop=n, library='ak') if key else None
+        return tree[key].array(entry_start=start, entry_stop=n, library='ak') if key else None
 
-    def collection(tree, stems, n):
+    def collection(tree, stems, n, start=0):
         """Compute collection for the analysis."""
         for stem in stems:
             fields = {}
@@ -57,7 +60,7 @@ def analyze_reconstruction(file, out, max_events, background_file=None):
             with tqdm(total=len(columns), desc=f"ROOT {stem[:28]}", unit="branch", leave=False, dynamic_ncols=True) as bar:
                 for key, col in columns:
                     bar.set_postfix_str(col, refresh=False)
-                    data = branch(tree, stem, col, n)
+                    data = branch(tree, stem, col, n, start)
                     if data is not None: fields[key] = data
                     bar.update(1)
             if all(k in fields for k in ('px','py','pz')) and ('E' in fields or 'mass' in fields):
@@ -92,6 +95,16 @@ def analyze_reconstruction(file, out, max_events, background_file=None):
         pdg, status = fields['pdg'], fields['genstatus']
         mask = ((status >= 0) & (status < 1000) &
                 ((pdg == 3122) | (pdg == 111) | (pdg == 2112) | (pdg == 22)))
+        # The files also hold the particles of the showers and of the material interactions: thousands of
+        # neutrons and photons per event. Keep the Lambda and the products of its decay only.
+        parent = fields.pop('parent', None)
+        if parent is not None:
+            known = parent >= 0
+            index = ak.where(known, parent, 0)
+            decayed = (pdg == 3122) & (status == 1) & (fields.pop('daughters') == 2)  # others hit material
+            from_lambda = known & decayed[index]
+            from_pi0 = known & (pdg[index] == 111) & from_lambda[index]
+            mask = mask & ((pdg == 3122) | (from_lambda & (pdg != 22)) | (from_pi0 & (pdg == 22)))
         selected = {key: arr[mask] for key, arr in fields.items()}
         print('[MC SOURCE FILTER] generatorStatus [0,1000), PDG 3122/111/2112/22; '
               f'kept={int(ak.sum(ak.num(selected["pdg"],axis=1)))} objects / {n} events',flush=True)
@@ -148,12 +161,21 @@ def analyze_reconstruction(file, out, max_events, background_file=None):
         n=min(tree.num_entries,max_events) if max_events else tree.num_entries
         print(f'[UPROOT] reading {n}/{tree.num_entries} events; no PODIO reader')
         if max_events and max_events <= 1: print('[TIP] use --dump-branches to inspect ROOT tree schema')
-        mc_name,mc_fields=collection(tree,['MCParticles'],n)
         la_name,la_fields=collection(tree,list(LAMBDA_COLLECTIONS),n)
-        print('[COLLECTIONS] MC:',mc_name,'Lambda:',la_name)
-        if not mc_fields: print('[WARNING] MCParticles momentum/mass unavailable: inspect the branch inventory')
+        print('[COLLECTIONS] Lambda:',la_name)
         if not la_fields: print('[WARNING] Lambda 4-vector unavailable; inspect ROOT branch names')
-        mc=signal_mc_only(mc_fields,n)
+        mc=[]
+        for start in range(0, n, MC_CHUNK_EVENTS):  # all particles of all events at once do not fit in memory
+            stop = min(n, start + MC_CHUNK_EVENTS)
+            _, mc_fields = collection(tree, ['MCParticles'], stop, start)
+            begin, end, first, last = (branch(tree, 'MCParticles', name, stop, start) for name in
+                                       ('parents_begin', 'parents_end', 'daughters_begin', 'daughters_end'))
+            relation = branch(tree, '_MCParticles_parents', 'index', stop, start)
+            if all(x is not None for x in (begin, end, relation, first, last)):
+                mc_fields['daughters'] = last - first
+                relation = ak.concatenate([relation, ak.Array(np.full((stop - start, 1), -1))], axis=1)  # last entry: no parent
+                mc_fields['parent'] = relation[ak.where(end > begin, begin, ak.num(relation, axis=1) - 1)]
+            mc += signal_mc_only(mc_fields, stop - start)
         lambdas=event_vectors(la_fields,n)
         det={}
         for d,stem in DETECTORS.items():

@@ -1,6 +1,7 @@
 """Beam, detector, selection and plotting settings for pion–neutron analysis."""
 from __future__ import annotations
 from pathlib import Path
+import os
 import numpy as np
 # ROOT input paths are supplied via CLI.
 DEFAULT_SIGNAL = None
@@ -37,7 +38,7 @@ MX_MIN_GEV=None
 MX_MAX_GEV=None
 # BEAM AND ELECTRON KINEMATICS (GeV)
 # Electron travels approximately along -z for the default 9 x 275 campaign.
-ELECTRON_BEAM_ENERGY_GEV=9.0
+ELECTRON_BEAM_ENERGY_GEV=float(os.environ.get('ELECTRON_ENERGY', 9.0))
 ELECTRON_MASS_GEV=0.00051099895
 # Use a dedicated scattered-electron collection: NEVER guess from arbitrary
 # charged-particle candidates or use generator truth for a reconstructed cut.
@@ -47,7 +48,7 @@ ELECTRON_COLLECTION_CANDIDATES=('ScatteredElectrons','ReconstructedScatteredElec
 # Optional diagnostic: threshold on dominance of source-zero energy contribution.
 # This is a *purity definition*, not a selection on reconstructed observables.
 SIGNAL_SOURCE_MIN_FRACTION=0.5
-PROTON_ENERGY=275.0
+PROTON_ENERGY=float(os.environ.get('PROTON_ENERGY', 275.0))  # GeV; environment variable for the other beam energies
 PROTON_MASS=0.9382720813
 PROTON_CROSSING_MRAD=-25.0
 PROTON_P=np.sqrt(PROTON_ENERGY**2-PROTON_MASS**2)
@@ -55,6 +56,7 @@ BEAM_DIR=np.array([np.sin(PROTON_CROSSING_MRAD*1e-3),0.0,
                    np.cos(PROTON_CROSSING_MRAD*1e-3)])
 BEAM_MOM=PROTON_P*BEAM_DIR
 NEUTRON_MASS=0.9395654205
+TRUTH_NEUTRON_STATUS=1  # generatorStatus of the leading neutron; shower neutrons in MCParticles have 0
 # DETECTOR COLLECTIONS AND MC ASSOCIATIONS
 NEUTRAL_COLLECTION='ReconstructedHcalFarForwardZDCNeutrals'
 CLUSTER_COLLECTION='HcalFarForwardZDCClusters'

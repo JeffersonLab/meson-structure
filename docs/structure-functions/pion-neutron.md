@@ -1,6 +1,6 @@
 # Pion structure function from tagged neutrons
 
-Simulation study with campaign 2027-01, clean signal without machine background. Draft of 2026-12-24.
+Simulation study with campaign 2027-01, clean signal without machine background. Draft of 2026-12-26.
 
 ## Abstract
 
@@ -9,8 +9,8 @@ ePIC detector in deep inelastic scattering with a leading neutron, e p → e′ 
 5×41, 9×100, 9×130 and 9×275 GeV, passed through the full detector simulation and reconstructed with the standard ePIC software. The scattered
 electron gives x and Q², the neutron measured in the Zero Degree Calorimeter gives the momentum fraction x<sub>L</sub> and the momentum transfer t.
 The physics input is replaced by current global fits: the JAM 2025 pion parton distributions and the JAM 2026 pion flux fitted to HERA neutron
-data. The model agrees with the leading-neutron data of H1 at x<sub>L</sub> > 0.7. The extraction returns the input F<sub>2</sub><sup>π</sup> within 4 % at every beam energy, also when the corrections come from a different physics model. The largest deviation is 1.7 standard deviations. For 10 fb<sup>−1</sup> per
-energy the statistical error is below 0.6 % in all 59 bins, for 0.001 < x<sub>π</sub> < 0.7 and 3 < Q² < 100 GeV². The total error is then set by the acceptance, about 8 %, and by
+data. The model agrees with the leading-neutron data of H1 at x<sub>L</sub> > 0.7. Averaged over the bins, the extraction returns the input F<sub>2</sub><sup>π</sup> within 2 % at every beam energy, also when the corrections come from a different physics model. For x<sub>π</sub> > 0.5 single bins depend on that model by 30–75 %. For 10 fb<sup>−1</sup> per
+energy the statistical error is below 1.5 % in all 88 bins, for 0.001 < x<sub>π</sub> < 0.9 and 3 < Q² < 300 GeV². The total error is then set by the acceptance, about 8 %, and by
 the pion flux, +17 / −12 %.
 
 ## Introduction
@@ -55,7 +55,7 @@ where 2 is the isospin factor of n π⁺, g the pion-nucleon coupling and F the 
 | Item | Value |
 |---|---|
 | Generator | EIC_mesonsf_generator v2.0.0, p → n π⁺, 10 million events per beam energy |
-| Simulated events | the first 100 000 per beam energy |
+| Simulated events | the first 1 million per beam energy, without any selection |
 | Beam effects | 25 mrad crossing angle, momentum spread, divergence and vertex spread of the EIC afterburner |
 | Detector | full ePIC geometry in Geant4 |
 | Reconstruction | EICrecon 1.44 with updated far-forward transfer maps |
@@ -102,7 +102,7 @@ and 98 % at the other energies, and 99.7–99.96 % of the choices are the true s
 (0.9 < E/p < 1.2) keeps 45 % of these electrons at 5×41 GeV and 80 % at the other energies. The kinematics of the EICrecon branch `InclusiveKinematicsElectron` use the
 simulation truth to pick the electron and are not used here.
 
-**Neutron.** The most energetic neutron candidate of the Zero Degree Calorimeter gives energy and direction. The reconstructed energy is 2–9 % too high. We
+**Neutron.** The most energetic neutron candidate of the Zero Degree Calorimeter gives energy and direction. The reconstructed energy is 1–9 % too high. We
 correct it with the mean response as a function of energy, measured in one half of the sample.
 
 ![Resolution of the kinematic variables](/analysis/structure-functions/pi_n_resolution.png)
@@ -111,11 +111,11 @@ correct it with the mean response as a function of energy, measured in one half 
 
 | 68 % half-width | 5×41 GeV | 9×100 GeV | 9×130 GeV | 9×275 GeV |
 |---|---|---|---|---|
-| x<sub>L</sub> | 0.094 | 0.064 | 0.059 | 0.043 |
-| −t (GeV²) | 0.051 | 0.049 | 0.049 | 0.059 |
-| x, relative | 5.7 % | 9.7 % | 9.8 % | 9.8 % |
-| Q², relative | 1.2 % | 1.8 % | 1.8 % | 1.8 % |
-| x<sub>π</sub>, relative | 42 % | 34 % | 29 % | 24 % |
+| x<sub>L</sub> | 0.095 | 0.064 | 0.058 | 0.043 |
+| −t (GeV²) | 0.055 | 0.048 | 0.049 | 0.059 |
+| x, relative | 6.0 % | 9.8 % | 9.8 % | 9.7 % |
+| Q², relative | 1.2 % | 1.8 % | 1.8 % | 1.7 % |
+| x<sub>π</sub>, relative | 43 % | 33 % | 29 % | 24 % |
 
 The error of x<sub>π</sub> comes from the neutron energy: δx<sub>π</sub>/x<sub>π</sub> ≈ δx<sub>L</sub>/(1 − x<sub>L</sub>).
 
@@ -162,13 +162,28 @@ physics for both. The second uses the JAM input for both. In the third the corre
 
 *Figure 7. Extracted / input F<sub>2</sub><sup>π</sup> in each used bin, ordered by x<sub>π</sub> and Q², for the second and third test of Table 2. Errors are those of the simulated sample.*
 
+In the first two tests both halves follow the same model, so a deviation from 1 is a fluctuation between them. The largest is 2.3 standard deviations, for the tagged F<sub>2</sub> at 9×130 GeV. Averaged over the bins of F<sub>2</sub><sup>π</sup>, the correction from the generator model
+agrees with 1 within 1.5 %. This average is dominated by the bins at small x<sub>π</sub>. Single bins depend more on the model as x<sub>π</sub> grows. Relative to the correction from the same model, the generator changes the result by:
+
+| x<sub>π</sub> | bins | change of the result |
+|---|---|---|
+| below 0.35 | 73 | −6 to +5 % |
+| 0.35–0.5 | 9 | −17 to −6 % |
+| 0.5–0.7 | 5 | −44 to −29 % |
+| 0.7–0.9 | 1 | −75 % |
+
+*Table 3. Change of F<sub>2</sub><sup>π</sup> in single bins when the correction comes from the generator model.*
+
+The F<sub>2</sub> of the generator falls much faster than JAM at large x<sub>π</sub>. With the finite neutron energy resolution, more of its events then come from lower x<sub>π</sub>. A measurement would repeat the correction with the extracted F<sub>2</sub><sup>π</sup>.
+
 ## Uncertainties
 
 | Source | Size | Origin |
 |---|---|---|
-| Statistical, 10 fb<sup>−1</sup> | 0.1–0.3 % (median) | this analysis |
+| Statistical, 10 fb<sup>−1</sup> | 0.2–0.6 % (median), 1.5 % in the worst bin | this analysis |
 | Statistical, 100 fb<sup>−1</sup> | below 0.1 % (median) at 9 GeV electron energy | this analysis |
-| Correction, dependence on the model | 3–8 % (median) | this analysis: largest change among three fluxes and two F<sub>2</sub><sup>π</sup> |
+| Correction, dependence on the model | 3–8 % (median), 38 % in the bin at x<sub>π</sub> > 0.7 | this analysis: largest change among three fluxes and two F<sub>2</sub><sup>π</sup> |
+| Simulated sample, not included | 0.7–17 % per bin, median 3–6 % | one million events per beam energy |
 | Acceptance | 8 % | EicC study [4] |
 | Luminosity | 3 % | EicC study [4] |
 | Method | 2 % | EicC study [4] |
@@ -186,7 +201,7 @@ The flux and absorption errors change the normalisation of all points at the sam
 errors are statistical, model dependence, acceptance, luminosity and method in quadrature. The flux error is not included. Points of different energies are shifted sideways for visibility.*
 
 The four beam energies overlap at 0.01 < x<sub>π</sub> < 0.3. The overlap tests the factorisation of flux and structure function: at fixed x<sub>π</sub> and Q²,
-different energies use different y and different detector acceptance. The 5×41 GeV data add x<sub>π</sub> up to 0.5 at Q² below 12 GeV², the 9×275 GeV data go
+different energies use different y and different detector acceptance. The 5×41 GeV data reach x<sub>π</sub> = 0.35–0.7 at Q² of 12–50 GeV², the higher energies reach 0.7 at Q² above 50 GeV², and one bin at 9×130 GeV reaches 0.9 at Q² above 100 GeV². The 9×275 GeV data go
 down to 0.001. The projected errors separate JAM from the continuum Schwinger prediction for x<sub>π</sub> < 0.01, where the two differ by a factor of 1.5 to 2.4.
 
 ![Projected tagged structure function](/analysis/structure-functions/pi_n_f2_tagged.png)
@@ -202,7 +217,8 @@ All bins with values and errors: <a href="/meson-structure/analysis/structure-fu
 - Machine background is not included. It will be studied with the time-frame samples of the same campaign.
 - QED radiation and the longitudinal structure function are not in the generator.
 - Charm is calculated at the lowest order with its mass and is about 25 % below the HERA charm data for the proton. This changes the expected F<sub>2</sub><sup>π</sup> by up to 8 % and has little effect on the closure and the projected relative errors.
-- Bins above x<sub>π</sub> = 0.35 have purities of 0.08–0.5. Unfolding or a better neutron energy resolution is needed there.
+- Bins above x<sub>π</sub> = 0.35 have purities below 0.5, and those below 0.3 are not used. Unfolding or a better neutron energy resolution is needed there.
+- The statistical error of the simulated sample is larger than that of the expected data and is not part of the projected errors. A measurement needs a larger simulation.
 - The acceptance, luminosity and method errors are taken from the EicC study, not derived for ePIC.
 
 ## Reproduction

@@ -2,7 +2,8 @@
 
 Tagged deep inelastic scattering on the meson cloud of the proton, two channels: a leading Λ (kaon) and a leading neutron (pion).
 
-> Production of the 100 000-event samples is complete (2026-12-24). The K-Λ signal sample without background has 1 million events per energy, and in the measured region x<sub>L</sub> > 0.5 all 10 million generated events are simulated (2026-12-25), see [Larger K-Λ sample](#larger-k-λ-sample).
+> Production is complete (2026-12-26): 100 000 events per channel, energy and sample, and 1 million signal events without background per channel at
+> 5×41, 9×100, 9×130 and 9×275 GeV, see [Larger signal sample](#larger-signal-sample).
 
 ## Overview
 
@@ -21,7 +22,8 @@ New in this campaign:
 | 200 ns frames | `-tfb200ns` | 20 bunch crossings, the signal in crossing 1, machine background | all but 5×41 |
 | 2 µs frames | `-tfb2us` | the signal on a random filled crossing, same background pools | all but 5×41 |
 
-Each sample has 100 000 events or frames per channel and energy, in 200 files of 500, taken through EICrecon and the CSV conversion.
+Each sample has 100 000 events or frames per channel and energy, in 200 files of 500, taken through EICrecon and the CSV conversion. The signal sample
+continues to 1 million events per channel at four energies, see [Larger signal sample](#larger-signal-sample).
 
 ## Event weights
 
@@ -29,7 +31,7 @@ The generator samples events broadly and puts the physics in the weight, so ever
 
 - Weight in EDM4hep and EDM4eic: `EventHeader.weight`. In time frames it is 0 there; use the first entry of the frame parameter `EventWeights`.
 - Weight in the CSV tables: `event_index.event_weight`.
-- The 100 000 simulated events are the first 1 % of the generated ones. Cross section in nb = sum of the weights × 100.
+- The first 100 000 simulated events are 1 % of the generated ones. Cross section in nb = sum of the weights × 100.
 
 The generator uses one meson structure function for pion and kaon, 0.361 F<sub>2</sub><sup>p</sup>. It is below current pion and kaon fits, most at large x; the
 [structure-function analysis](../structure-functions/pion-neutron.md) reweights the events to those fits.
@@ -40,24 +42,32 @@ The generator uses one meson structure function for pion and kaon, 0.361 F<sub>2
 - K-Λ: [generator kinematics](./eg-kinematics.md), [generator by beam energy](./eg-beams-compare.md), [generator DIS variables](./mc-dis.md),
   [Λ decays](./mcpart-lambda.md), [acceptance](./acceptance.md), [decay products by detector](./acceptance-detectors.md),
   [reconstructed DIS, every column](./reco-dis-all.md), [1D](./reco-dis-1d.md), [reconstructed against true](./reco-dis-2d.md),
-  [scattered electron](./scattered-electron.md), [−t from the Λ](./t-analysis.md), [beam direction and −t](./beam-t-error.md)
+  [scattered electron](./scattered-electron.md), [−t from the Λ](./t-analysis.md), [beam direction and −t](./beam-t-error.md),
+  [Λ → n π⁰ candidates with and without machine background](./zdc-lambda.md)
 - π-n: [generator DIS variables](./pi-n-mc-dis.md), [reconstructed DIS, every column](./pi-n-reco-dis-all.md), [1D](./pi-n-reco-dis-1d.md),
-  [reconstructed against true](./pi-n-reco-dis-2d.md), [scattered electron](./pi-n-scattered-electron.md)
+  [reconstructed against true](./pi-n-reco-dis-2d.md), [scattered electron](./pi-n-scattered-electron.md),
+  [neutron candidates with and without machine background](./zdc-neutron.md)
 
 The plots of these pages, except the structure functions, count events without the generator weights.
 
-## Larger K-Λ sample
+## Larger signal sample
 
-Few of the K-Λ events pass the selection of the structure-function analysis, so more signal events without background are simulated at 5×41, 9×100, 9×130 and 9×275 GeV.
+The structure functions need more events than the first 100 000, most of all the kaon: few K-Λ events have a reconstructed Λ at large x<sub>L</sub>. Both channels
+therefore have the generated events 100 001 – 1 000 000 as well, at four energies. No event is selected before the simulation.
 
-| step | events per energy | folder | state |
-| --- | --- | --- | --- |
-| complete sample | generated events 100 001 – 1 000 000 | `signal-ext` | complete |
-| measured region, x<sub>L</sub> > 0.7 | selected from the generated events 1 000 001 – 10 000 000 | `signal-10m` | complete |
-| measured region, 0.5 < x<sub>L</sub> < 0.7 | same | `signal-10m` | complete |
-| all remaining events | same | `signal-10m` | not started |
+| | first 100 000 events | events 100 001 – 1 000 000 |
+| --- | --- | --- |
+| energies | 5×41, 9×100, 10×100, 9×130, 9×275, 18×275 | 5×41, 9×100, 9×130, 9×275 |
+| folder | `dd4hep`, `reco`, `csv-reco` | `signal-ext/dd4hep`, `signal-ext/reco` |
+| files per channel and energy | 200 of 500 events | 1800 of 500 events |
+| CSV tables | yes | no |
+| time frames with background | yes | no |
+| stored particles | `Geant4TVUserParticleHandler` | `Geant4TVEicParticleHandler` |
 
-The measured region is Q² > 3 GeV², 0.05 < y < 0.95 and −t < 0.9 GeV², simulated with a small margin around these cuts.
+Together they are the first tenth of the generated events: cross section in nb = sum of the weights × 10.
+
+The two particle handlers differ in what they store in `MCParticles`. The second one leaves out secondaries below 100 MeV that end in the forward or backward beam line without a tracker
+hit. In 3.6 million K-Λ events simulated with both, the reconstructed Λ are the same. The files are up to two times smaller.
 
 ## Software
 
@@ -80,6 +90,6 @@ Folders are `<stage>/<channel>/<energy>`, with the channel `k_lambda` or `pi_n`:
 - `dd4hep`, `dd4hep-tfb200ns`, `dd4hep-tfb2us`: Geant4 output
 - `reco`, `reco-tfb200ns`, `reco-tfb2us`: EICrecon output (`*.edm4eic.root`)
 - `csv-reco`, `csv-tfb200ns`, `csv-tfb2us`: CSV tables, `<stem>.<table>.csv.zip`
-- `signal-ext`, `signal-10m`: the larger K-Λ sample
+- `signal-ext`: the larger signal sample, `signal-ext/<stage>/<channel>/<energy>`, no CSV tables
 
 Number of a file `msf_<channel>_<energy>_1000evt_<file>.c000<part>`: `<file>` is the number of the 1000-event generator file, `<part>` its first or second half.

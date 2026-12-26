@@ -45,6 +45,9 @@ class Section:
     subdir: str = ""                 # folder below <analysis>/<energy>/
     name_prefix: str = ""            # keep only plots whose file name starts with this
     drop_stale: bool = False         # apply --older-than to this section
+    skip: str = ""                   # regular expression: plots left out, by name
+    energy: str = ""                 # show this energy only, outside the selector
+    note: str = ""                   # text below the section title
 
 
 @dataclass
@@ -57,6 +60,13 @@ class Page:
     per_energy: bool = True          # False: one set of plots for all energies
     sample: str = "signal sample (K⁺Λ, no background), 100 000 events per beam energy"
 
+
+# plots of the group analyses that repeat others (Cartesian components, angles) or hold one constant (neutron mass)
+REPEATED = (r"^(pi0_)?(px|py|pz|p|phi|cos_theta|delta_phi_pi|theta_beam_mrad)(_raw)?(_mixed)?\.png|_vs_eta|^pz?_vs_|z_reference"
+            r"|production_")
+CONSTANT = r"|^mass(_raw)?(_mixed)?\.png"
+# before the cuts a few Λ candidates with a failed decay point stretch these axes to 100 000 GeV² and 1.6 rad
+FAILED_POINT = r"|^(pi0_)?minus_t\.png|_vs_minus_t|^E_vs_|^pt\.png|^theta_mrad\.png|^pi0_xL|mass_gaussian_fit"
 
 PAGES = [
     Page("eg-kinematics", "Generator kinematics", "eg-kinematics",
@@ -121,6 +131,20 @@ PAGES = [
          "kinematic coverage and projected relative errors. Script: `analysis/multicalo-lambda` as it was "
          "before the refactoring into `analysis/kaon-lambda`, with the collection names of EICrecon 1.44.",
          [Section("Plots")]),
+    Page("zdc-lambda", "Λ → n π⁰ in the far-forward calorimeters", "kaon-lambda",
+         "EICrecon Λ candidates from a neutron and two photons in the zero-degree and B0 calorimeters, in the signal sample and in the 200 ns frames "
+         "with machine background. Script: `analysis/kaon-lambda/run_reconstruction.py`.",
+         [Section("Yield and purity after each cut, 9×275 GeV", "reconstruction/purity", energy="9x275",
+                  note="The cuts were tuned at 9×275 GeV. With 30 000 events 0 candidates are left after all cuts at 9×100 GeV and 1 at 9×130 GeV, "
+                       "so the plots with cuts are shown for 9×275 GeV only."), Section("Candidates", "reconstruction/raw", skip=REPEATED + FAILED_POINT),
+          Section("Candidates after all cuts, 9×275 GeV", "reconstruction/post-cut", energy="9x275", skip=REPEATED + r"|^theta_mrad"), Section("Events with the decay products found", "detectors/combined"),
+          Section("Generated Λ", "generator", skip=REPEATED + CONSTANT), Section("Background particles by source", "background_sources", skip="^lambda_mc_")]),
+    Page("zdc-neutron", "Neutron in the zero-degree calorimeter", "pion-neutron",
+         "EICrecon neutron candidates of the zero-degree calorimeter, in the signal sample and in the 200 ns frames with machine background. "
+         "Script: `analysis/pion-neutron/run_reconstruction.py`.",
+         [Section("Yield and purity after each cut", "reconstruction/purity", skip="_raw_mixed"), Section("Candidates", "reconstruction/raw", skip=REPEATED + CONSTANT),
+          Section("Candidates after all cuts", "reconstruction/post-cut", skip=REPEATED + CONSTANT), Section("Events with a neutron found", "detectors/ZDC_HCal"),
+          Section("Generated neutron", "generator", skip=REPEATED + CONSTANT), Section("Background particles by source", "background_sources")]),
 ]
 
 
@@ -132,8 +156,14 @@ def strip_energy(file_name: str, energy: str) -> str:
     return name.replace(f"_{energy}.", ".")
 
 
+BACKGROUND_SOURCES = {"2000": "synchrotron radiation", "3000": "electron beam-gas", "4000": "electron Coulomb scattering",
+                      "5000": "electron Touschek scattering", "6000": "proton beam-gas"}
+
+
 def plot_title(file_name: str) -> str:
     stem = Path(file_name).stem
+    if stem.startswith("pdg_composition_"):
+        return "particle types, " + BACKGROUND_SOURCES.get(stem[-4:], stem[-4:])
     stem = re.sub(r"^(plot_|hist_1d_|hist_)", "", stem)
     return stem.replace("_", " ")
 
@@ -148,7 +178,7 @@ def collect(source: Path, section: Section, energy: str | None, older_than: floa
         if section.drop_stale and older_than is not None and path.stat().st_mtime < older_than:
             continue
         name = strip_energy(path.name, energy) if energy else path.name
-        if (section.name_prefix and not name.startswith(section.name_prefix)) or (skip and re.search(skip, name)):
+        if (section.name_prefix and not name.startswith(section.name_prefix)) or (skip and re.search(skip, name)) or (section.skip and re.search(section.skip, name)):
             continue
         plots[name] = path
     return plots
@@ -178,14 +208,17 @@ def write_page(page: Page, analysis_root: Path, campaign: str, older_than: float
     for index, section in enumerate(page.sections):
         section_folder = f"{index + 1:02d}"          # keeps plots of different folders apart
         lines += [f"## {section.title}", ""]
-        if not page.per_energy:
-            plots = collect(analysis_root / page.analysis, section, None, older_than, skip)
+        if section.note:
+            lines += [section.note, ""]
+        if section.energy or not page.per_energy:
+            folder = f"{section.energy}/{section_folder}/" if section.energy else ""
+            plots = collect(analysis_root / page.analysis / section.energy, section, section.energy or None, older_than, skip)
             for name, path in plots.items():
-                target = public_dir / name
+                target = public_dir / folder / name
                 target.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copyfile(path, target)
                 copied += 1
-                lines += [f"### {plot_title(name)}", "", f"![{plot_title(name)}]({public_base}/{name})", ""]
+                lines += [f"### {plot_title(name)}", "", f"![{plot_title(name)}]({public_base}/{folder}{name})", ""]
             continue
         per_energy = {e: collect(analysis_root / page.analysis / e, section, e, older_than, skip) for e in energies}
         # order of the energy with the most plots, then the names it does not have
